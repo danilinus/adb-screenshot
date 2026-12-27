@@ -36,8 +36,8 @@ The interface is available in English and Russian.
 
 You need macOS 14 or later and `adb`. It comes with Android Studio, or install it separately: `brew install android-platform-tools`.
 
-1. Download `ADB-Screenshot.zip` from the [latest release](https://github.com/danilinus/adb-screenshot/releases/latest) and unzip it.
-2. Move **ADB Screenshot** to Applications and open it.
+1. Download `ADB-Screenshot.dmg` from the [latest release](https://github.com/danilinus/adb-screenshot/releases/latest). One file covers Intel and Apple Silicon.
+2. Open it, drag the app to Applications, then launch it from there.
 3. macOS will block the app because it is not notarized by Apple. Open System Settings → Privacy & Security and click Open Anyway. You only need to do this once.
 4. To keep the shortcut available, turn on Launch at login in the app's Settings.
 
@@ -58,8 +58,9 @@ The app only talks to `adb` on your Mac. It has no analytics, makes no network r
 Requires Xcode 16 or later, or its Command Line Tools.
 
 ```bash
-./build.sh   # build/ADB Screenshot.app and ADB-Screenshot.zip, Intel + Apple Silicon
-./test.sh    # checks against a fake adb, no phone needed
+./build.sh             # build/ADB Screenshot.app, Intel + Apple Silicon
+./test.sh              # checks against a fake adb, no phone needed
+./Tools/dmg/build.sh   # build/ADB-Screenshot.dmg, after build.sh
 ```
 
 `Tools/demo/demo.sh start` runs the installed app with two made-up phones and an emulator so you can try the device menu; `stop` puts everything back.

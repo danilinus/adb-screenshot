@@ -18,10 +18,11 @@ jobs:
           grep -q . notes.md
       - run: ./test.sh
       - run: ./build.sh
+      - run: ./Tools/dmg/build.sh
       - name: Создать релиз
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd build && shasum -a 256 ADB-Screenshot.zip > ADB-Screenshot.zip.sha256)
-          gh release create "$GITHUB_REF_NAME" build/ADB-Screenshot.zip build/ADB-Screenshot.zip.sha256 \
+          (cd build && shasum -a 256 ADB-Screenshot.dmg > ADB-Screenshot.dmg.sha256)
+          gh release create "$GITHUB_REF_NAME" build/ADB-Screenshot.dmg build/ADB-Screenshot.dmg.sha256 \
             --title "ADB Screenshot ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

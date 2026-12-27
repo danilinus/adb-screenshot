@@ -36,8 +36,8 @@
 
 Нужны macOS 14 или новее и `adb`. Он ставится вместе с Android Studio или отдельно: `brew install android-platform-tools`.
 
-1. Скачайте `ADB-Screenshot.zip` со [страницы релиза](https://github.com/danilinus/adb-screenshot/releases/latest) и распакуйте.
-2. Перенесите **ADB Screenshot** в «Программы» и откройте. В русской macOS оно называется «ADB Скриншот».
+1. Скачайте `ADB-Screenshot.dmg` со [страницы релиза](https://github.com/danilinus/adb-screenshot/releases/latest). Файл один для Intel и Apple Silicon.
+2. Откройте его и перетащите приложение в «Программы», затем запустите оттуда. В русской macOS оно называется «ADB Скриншот».
 3. macOS не даст запустить приложение: оно не заверено Apple. Откройте «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Это нужно один раз.
 4. Чтобы сочетание клавиш работало всегда, включите «Запускать при входе в систему» в настройках приложения.
 
@@ -58,8 +58,9 @@
 Нужен Xcode 16 или новее либо его Command Line Tools.
 
 ```bash
-./build.sh   # build/ADB Screenshot.app и ADB-Screenshot.zip, Intel + Apple Silicon
-./test.sh    # проверки с подставным adb, телефон не нужен
+./build.sh             # build/ADB Screenshot.app, Intel + Apple Silicon
+./test.sh              # проверки с подставным adb, телефон не нужен
+./Tools/dmg/build.sh   # build/ADB-Screenshot.dmg, после build.sh
 ```
 
 `Tools/demo/demo.sh start` запускает установленное приложение с двумя выдуманными телефонами и эмулятором, чтобы проверить меню выбора; `stop` возвращает всё обратно.

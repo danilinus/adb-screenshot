@@ -13,3 +13,4 @@ jobs:
       - uses: actions/checkout@v7
       - run: ./test.sh
       - run: ./build.sh
+      - run: ./Tools/dmg/build.sh

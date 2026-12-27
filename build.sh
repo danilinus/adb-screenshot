@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Собирает build/ADB Screenshot.app (Intel и Apple Silicon) и архив для релиза.
+# Собирает build/ADB Screenshot.app (Intel и Apple Silicon).
 set -euo pipefail
 cd "${0:A:h}"
 APP="build/ADB Screenshot.app"
@@ -23,5 +23,4 @@ iconutil -c icns build/tmp/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.i
 rm -rf build/tmp
 
 codesign --force --sign - "$APP"
-ditto -c -k --keepParent "$APP" build/ADB-Screenshot.zip
 echo "Готово: $APP"

@@ -71,8 +71,12 @@ enum LoginItem {
 
     static var isEnabled: Bool { FileManager.default.fileExists(atPath: plist.path) }
 
-    /// macOS запускает только что скачанное приложение из временной папки: такой путь запоминать нельзя.
-    static var isAvailable: Bool { !Bundle.main.bundlePath.contains("/AppTranslocation/") }
+    /// Приложение могли открыть прямо из образа DMG, а только что скачанное macOS запускает из временной папки.
+    /// Оба места доступны только для чтения и потом исчезнут: такой путь запоминать нельзя.
+    static var isAvailable: Bool {
+        let volume = try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey])
+        return volume?.volumeIsReadOnly != true && !Bundle.main.bundlePath.contains("/AppTranslocation/")
+    }
 
     static func enable() throws {
         guard let executable = Bundle.main.executablePath else { return }
