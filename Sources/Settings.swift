@@ -23,6 +23,7 @@ final class Settings: ObservableObject {
     @Published var includeEmulators: Bool { didSet { store.set(includeEmulators, forKey: "includeEmulators") } }
     @Published var showMenuBarIcon: Bool { didSet { store.set(showMenuBarIcon, forKey: "showMenuBarIcon") } }
     @Published var menuBarIcon: MenuBarIcon { didSet { store.set(menuBarIcon.rawValue, forKey: "menuBarIcon") } }
+    @Published var language: String? = Localization.chosen { didSet { Localization.choose(language) } }
     @Published var shortcutFailed = false
     @Published var shortcut: Shortcut? {
         didSet {

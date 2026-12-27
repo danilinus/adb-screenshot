@@ -54,3 +54,5 @@
 "ADB" = "ADB";
 "Camera" = "Appareil photo";
 "Icon" = "Icône";
+"Language" = "Langue";
+"System default" = "Langue du système";

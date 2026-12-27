@@ -60,6 +60,13 @@ store.removePersistentDomain(forName: suite)
 check(!LoginItem.needsRefresh(["ProgramArguments": ["/bin/sh"]]), "вторая копия не перехватывает автозапуск")
 check(LoginItem.needsRefresh(["ProgramArguments": ["/nope/app"]]) && LoginItem.needsRefresh(nil), "после перемещения путь обновляется")
 
+let codes = ["en", "ru", "pt-BR", "zh-Hans"]
+check(Localization.best(for: ["ru-PL", "en"], from: codes) == "ru", "язык с регионом находит перевод")
+check(Localization.best(for: ["xx", "pt-BR"], from: codes) == "pt-BR", "берётся следующий язык из списка системы")
+check(Localization.best(for: [], from: codes) == nil, "язык не выбран")
+
+check(Localization.named(["ru", "de", "Base", "ru", "de"]).map(\.name).sorted() == ["Deutsch", "Русский"], "языки в списке не повторяются")
+
 // Во всех переводах должны быть те же строки и подстановки, что и в английском.
 let resources = URL(fileURLWithPath: CommandLine.arguments[2])
 func strings(_ language: String) -> [String: String] {

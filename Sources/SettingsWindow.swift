@@ -53,6 +53,31 @@ struct ShortcutRecorder: View {
     private func apply() { settings.shortcutFailed = !HotKeyCenter.shared.register(settings.shortcut) }
 }
 
+/// Подпись пункта с цветным значком, как в «Системных настройках».
+struct RowLabel: View {
+    let title: String
+    let symbol: String
+    let color: Color
+
+    init(_ title: String, _ symbol: String, _ color: Color) {
+        self.title = title
+        self.symbol = symbol
+        self.color = color
+    }
+
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(color.gradient))
+                .accessibilityHidden(true)
+            Text(title)
+        }
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var settings: Settings
     @State private var launchAtLogin = LoginItem.isEnabled
@@ -61,7 +86,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent(L("Keyboard shortcut")) { ShortcutRecorder(settings: settings) }
+                LabeledContent { ShortcutRecorder(settings: settings) } label: { RowLabel(L("Keyboard shortcut"), "keyboard", .gray) }
             } footer: {
                 if settings.shortcutFailed {
                     note(L("This shortcut is already used by another app.")).foregroundStyle(.orange)
@@ -71,14 +96,16 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle(L("Save screenshots to a folder"), isOn: $settings.saveToFile)
-                LabeledContent(L("Folder")) {
+                Toggle(isOn: $settings.saveToFile) { RowLabel(L("Save screenshots to a folder"), "square.and.arrow.down", .green) }
+                LabeledContent {
                     HStack {
                         Text((settings.folder.path as NSString).abbreviatingWithTildeInPath)
                             .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                             .help(settings.folder.path)
                         Button(L("Choose…"), action: chooseFolder)
                     }
+                } label: {
+                    RowLabel(L("Folder"), "folder.fill", .cyan)
                 }
                 .disabled(!settings.saveToFile)
             } footer: {
@@ -86,20 +113,29 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle(L("Include emulators"), isOn: $settings.includeEmulators)
+                Toggle(isOn: $settings.includeEmulators) { RowLabel(L("Include emulators"), "desktopcomputer", .purple) }
             } footer: {
                 note(L("When several devices are connected, a menu opens. The last used device comes first."))
             }
 
             Section {
-                Toggle(L("Launch at login"), isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin))
+                Toggle(isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)) { RowLabel(L("Launch at login"), "power", .orange) }
                     .disabled(!LoginItem.isAvailable)
-                Toggle(L("Show icon in the menu bar"), isOn: $settings.showMenuBarIcon)
-                Picker(L("Icon"), selection: $settings.menuBarIcon) {
+                Toggle(isOn: $settings.showMenuBarIcon) { RowLabel(L("Show icon in the menu bar"), "menubar.rectangle", .indigo) }
+                Picker(selection: $settings.menuBarIcon) {
                     ForEach(MenuBarIcon.allCases) { Image(nsImage: StatusIcon.make($0)).accessibilityLabel($0.title) }
+                } label: {
+                    RowLabel(L("Icon"), "paintbrush.fill", .pink)
                 }
                 .pickerStyle(.segmented)
                 .disabled(!settings.showMenuBarIcon)
+                Picker(selection: $settings.language) {
+                    Text(L("System default")).tag(String?.none)
+                    Divider()
+                    ForEach(Localization.available, id: \.code) { Text($0.name).tag(String?.some($0.code)) }
+                } label: {
+                    RowLabel(L("Language"), "globe", .blue)
+                }
             } footer: {
                 if !LoginItem.isAvailable {
                     note(L("Move the app to Applications to launch it at login."))
@@ -164,6 +200,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
+
+    func languageChanged() { window?.title = L("ADB Screenshot Settings") }
 
     static func make(settings: Settings) -> NSWindow {
         let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(settings: settings)))

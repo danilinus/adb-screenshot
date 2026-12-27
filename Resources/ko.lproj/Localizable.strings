@@ -54,3 +54,5 @@
 "ADB" = "ADB";
 "Camera" = "카메라";
 "Icon" = "아이콘";
+"Language" = "언어";
+"System default" = "시스템 언어";

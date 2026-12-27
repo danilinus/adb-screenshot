@@ -1,10 +1,5 @@
 import Foundation
 
-func L(_ key: String, _ args: CVarArg...) -> String {
-    let format = NSLocalizedString(key, comment: "")
-    return args.isEmpty ? format : String(format: format, arguments: args)
-}
-
 struct ShotError: Error, Equatable {
     let title: String
     let detail: String

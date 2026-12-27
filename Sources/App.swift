@@ -21,6 +21,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] in self?.setStatusItem(visible: $0, icon: $1) }
             .store(in: &observers)
 
+        // Значение приходит до записи в настройки, поэтому обновляем на следующем проходе.
+        settings.$language.dropFirst().receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.languageChanged() }
+            .store(in: &observers)
+
         HotKeyCenter.shared.onPress = { [weak self] in self?.capture(from: "hotkey") }
         let registered = HotKeyCenter.shared.register(settings.shortcut)
         settings.shortcutFailed = !registered
@@ -139,13 +144,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.button?.toolTip = L("ADB Screenshot")
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
             statusItem = item
         }
         statusItem?.button?.image = StatusIcon.make(icon)
+        statusItem?.button?.toolTip = L("ADB Screenshot")
+    }
+
+    /// Меню значка и превью строятся заново при каждом показе, обновить нужно только остальное.
+    private func languageChanged() {
+        NSApp.mainMenu = makeMainMenu()
+        setStatusItem(visible: settings.showMenuBarIcon, icon: settings.menuBarIcon)
+        settingsWindow.languageChanged()
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
