@@ -23,14 +23,25 @@ let sample = NSImage(size: NSSize(width: 1080, height: 2400), flipped: false) { 
     return true
 }
 
-func snapshot(_ view: NSView, _ name: String) {
+func snapshot(_ view: NSView, _ name: String, cornerRadius: CGFloat = 0) {
     view.layoutSubtreeIfNeeded()
     let b = view.bounds
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(b.width * 2), pixelsHigh: Int(b.height * 2), bitsPerSample: 8,
                                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     rep.size = b.size
     view.cacheDisplay(in: b, to: rep)
-    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
+    let image = NSImage(size: b.size, flipped: false) { r in
+        NSBezierPath(roundedRect: r, xRadius: cornerRadius, yRadius: cornerRadius).addClip()
+        return rep.draw(in: r)
+    }
+    let clipped = rep.copy() as! NSBitmapImageRep
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: clipped)
+    NSColor.clear.set()
+    b.fill(using: .copy)
+    image.draw(in: b)
+    NSGraphicsContext.restoreGraphicsState()
+    try! clipped.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(out)/\(name).png"))
 }
 
 let suite = "adb-screenshot-render"
@@ -49,7 +60,7 @@ for w in [window, carrier] {
 }
 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
     snapshot(hud, "preview")
-    snapshot(window.contentView!.superview!, "settings")
+    snapshot(window.contentView!.superview!, "settings", cornerRadius: 10)
     UserDefaults.standard.removePersistentDomain(forName: suite)
     exit(0)
 }
