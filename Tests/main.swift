@@ -60,5 +60,23 @@ store.removePersistentDomain(forName: suite)
 check(!LoginItem.needsRefresh(["ProgramArguments": ["/bin/sh"]]), "вторая копия не перехватывает автозапуск")
 check(LoginItem.needsRefresh(["ProgramArguments": ["/nope/app"]]) && LoginItem.needsRefresh(nil), "после перемещения путь обновляется")
 
+// Во всех переводах должны быть те же строки и подстановки, что и в английском.
+let resources = URL(fileURLWithPath: CommandLine.arguments[2])
+func strings(_ language: String) -> [String: String] {
+    (NSDictionary(contentsOf: resources.appendingPathComponent("\(language).lproj/Localizable.strings")) as? [String: String]) ?? [:]
+}
+let english = strings("en")
+let info = NSDictionary(contentsOf: resources.appendingPathComponent("Info.plist"))
+let declared = Set(info?["CFBundleLocalizations"] as? [String] ?? [])
+let folders = Set((try! FileManager.default.contentsOfDirectory(atPath: resources.path)).filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(6)) })
+check(!english.isEmpty && declared == folders, "все папки переводов перечислены в Info.plist")
+for language in folders.sorted() {
+    let translated = strings(language)
+    let same = translated.allSatisfy { key, value in
+        !value.isEmpty && value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count
+    }
+    check(Set(translated.keys) == Set(english.keys) && same, "перевод полный: \(language)")
+}
+
 print(failures == 0 ? "Все проверки пройдены" : "Ошибок: \(failures)")
 exit(failures == 0 ? 0 : 1)

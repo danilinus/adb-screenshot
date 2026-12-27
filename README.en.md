@@ -30,7 +30,9 @@ From Spotlight or with a keyboard shortcut. No Android Studio, no terminal.
 - **Several devices.** A menu opens at the cursor: the last used device first, then phones, then emulators. Enter picks the first one.
 - **USB and Wi‑Fi.** A phone connected both ways is listed once.
 
-The interface is available in English and Russian.
+The interface is available in 13 languages: English, Russian, Ukrainian, Polish, German, French, Spanish, Italian, Portuguese (Brazil), Turkish, Chinese (Simplified), Japanese and Korean. It follows your macOS language.
+
+Spotted a translation mistake? Edit `Resources/<language>.lproj/Localizable.strings` and send a pull request.
 
 ## Installation
 

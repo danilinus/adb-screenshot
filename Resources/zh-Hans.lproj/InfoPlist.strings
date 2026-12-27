@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "ADB 截图";
+"CFBundleName" = "ADB 截图";
+"NSLocalNetworkUsageDescription" = "用于让 adb 截取通过 Wi‑Fi 连接的手机屏幕。";
