@@ -33,7 +33,23 @@ check(names("emulator") == ["Pixel 8 API 35"], "единственный эму�
 let addresses = ["192.168.1.5": "192.168.1.5:5555", " 192.168.1.5:37099\n": "192.168.1.5:37099", "192,168,1,5": "192.168.1.5:5555",
                  "pixel.local": "pixel.local:5555", "[fe80::1]:5555": "[fe80::1]:5555"]
 check(addresses.allSatisfy { ADB.address(from: $0) == $1 }, "адрес дополняется портом, запятые становятся точками")
-check(["", "  ", "-s", "1.2.3.4:", "1.2.3.4:0", "1.2.3.4:70000", "1.2.3.4 x", "a:b:c"].allSatisfy { ADB.address(from: $0) == nil }, "неверный адрес не принимается")
+check(["", "  ", "-s", "1.2.3.4:", "1.2.3.4:0", "1.2.3.4:70000", "1.2.3.4 x", "192.168.31.", "1..2.3.4", "a:b:c"].allSatisfy { ADB.address(from: $0) == nil }, "неверный адрес не принимается")
+func typed(_ keys: String, after start: String = "") -> String {
+    keys.reduce(start) { $0 + AddressInput.clean(String($1), before: $0.last, after: nil) }
+}
+check(typed("192 168,31.35") == "192.168.31.35", "пробел и запятая становятся точкой")
+check(typed("., 192.. ,168") == "192.168", "двух точек подряд и точки в начале не бывает")
+check(AddressInput.clean(".", before: "2", after: ".") == "" && AddressInput.clean(" 10 0,0.5:37099\n", before: nil, after: nil) == "10.0.0.5:37099", "точка перед точкой и вставка из буфера")
+func arrows(_ start: String, _ network: String?) -> [String] {
+    var all: [String] = [], text = start
+    while let next = AddressInput.completion(of: text, network: network) { text += next; all.append(text) }
+    return all
+}
+check(arrows("", "192.168.31.") == ["192.", "192.168.", "192.168.31."], "стрелка дописывает сеть по частям")
+check(arrows("19", "192.168.31.").first == "192." && arrows("192.168", "192.168.31.").first == "192.168.", "начатая часть дополняется")
+check(arrows("10.", "192.168.31.").isEmpty && arrows("192.168.31.3", "192.168.31.").isEmpty && arrows("", nil).isEmpty, "чужой адрес не меняется")
+check(LocalNetwork.prefix(address: 0xC0A81F23, mask: 0xFFFFFF00) == "192.168.31." && LocalNetwork.prefix(address: 0x0A010203, mask: 0xFFFFFE00) == "10.1."
+      && LocalNetwork.prefix(address: 0xA9FE0102, mask: 0xFFFF0000) == nil, "сеть определяется по маске")
 func connect(_ address: String) -> Result<Device, Error> { Result { try adb("none").connect(to: address) } }
 func connectError(_ address: String) -> ShotError? {
     if case let .failure(e) = connect(address) { return e as? ShotError }

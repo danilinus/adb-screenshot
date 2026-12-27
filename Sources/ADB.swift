@@ -89,7 +89,7 @@ struct ADB {
         // На русской цифровой клавиатуре вместо точки вводится запятая.
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
         let pattern = #/([A-Za-z0-9][A-Za-z0-9._\-]*|\[[0-9A-Fa-f:.]+\])(?::([0-9]{1,5}))?/#
-        guard let match = text.wholeMatch(of: pattern) else { return nil }
+        guard !text.contains(".."), let match = text.wholeMatch(of: pattern), match.1.last != "." else { return nil }
         let port = match.2.flatMap { Int($0) } ?? 5555
         return (1...65535).contains(port) ? "\(match.1):\(port)" : nil
     }

@@ -28,7 +28,7 @@ From Spotlight or with a keyboard shortcut. No Android Studio, no terminal.
 - **Preview in the corner.** Drag the screenshot from it into another app or folder. Click to open it, right-click for Finder and Settings.
 - **Saving to a folder.** `~/Pictures/ADB Screenshots` by default; pick another folder or turn saving off.
 - **Several devices.** A menu opens at the cursor: the last used device first, then phones, then emulators. Enter picks the first one.
-- **USB and Wi‑Fi.** If no phone is found, connect one by IP right from the notification; the last address is already filled in. A phone connected both ways is listed once.
+- **USB and Wi‑Fi.** If no phone is found, connect one by IP right from the notification: press Enter, and the last address is already filled in. Right arrow adds your network's address part by part, and space types a dot. A phone connected both ways is listed once.
 
 The interface is available in 13 languages: English, Russian, Ukrainian, Polish, German, French, Spanish, Italian, Portuguese (Brazil), Turkish, Chinese (Simplified), Japanese and Korean. It follows your macOS language by default; pick another one in Settings.
 

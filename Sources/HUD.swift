@@ -22,7 +22,7 @@ private struct AddressForm: View {
     @State var text: String
     let connect: (String) -> Void
     let cancel: () -> Void
-    @FocusState private var focused: Bool
+    @State private var network = LocalNetwork.prefix
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -31,13 +31,7 @@ private struct AddressForm: View {
                 Text(L("Connection by IP"))
             }
             .font(.system(size: 13, weight: .semibold))
-            TextField("", text: $text, prompt: Text(verbatim: "192.168.1.5:5555"))
-                .textFieldStyle(.roundedBorder)
-                .font(.system(size: 13).monospacedDigit())
-                .autocorrectionDisabled()
-                .focused($focused)
-                .onSubmit(submit) // Enter в поле не доходит до кнопки по умолчанию
-                .accessibilityLabel(L("Connection by IP"))
+            AddressField(text: $text, network: network, submit: submit, cancel: cancel)
             Text(L("The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used."))
                 .font(.system(size: 11)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -50,7 +44,6 @@ private struct AddressForm: View {
             }
         }
         .frame(width: 270)
-        .onAppear { focused = true }
     }
 
     private func submit() {
@@ -111,7 +104,13 @@ struct HUDView: View {
                     Text(title).font(.system(size: 13, weight: .semibold))
                     Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
                     if let connect {
-                        Button(L("Connect by IP"), action: connect).controlSize(.small).padding(.top, 5)
+                        Button(action: connect) {
+                            HStack(spacing: 5) {
+                                Text(L("Connect by IP"))
+                                Image(systemName: "return").foregroundStyle(.secondary).accessibilityHidden(true)
+                            }
+                        }
+                        .controlSize(.small).padding(.top, 5)
                     }
                 }
             }
@@ -179,6 +178,12 @@ private final class CardView: NSHostingView<HUDView> {
 private final class CardPanel: NSPanel {
     var acceptsTyping = false
     override var canBecomeKey: Bool { acceptsTyping }
+
+    /// Enter, которым открыли форму, могли ещё не отпустить: его повторы не должны сразу её отправить.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, event.isARepeat, event.keyCode == 36 || event.keyCode == 76 { return }
+        super.sendEvent(event)
+    }
 }
 
 final class HUD {
@@ -203,6 +208,7 @@ final class HUD {
         hideTimer?.invalidate()
         hideTimer = nil
         shown += 1
+        HotKeyCenter.shared.setReturnAction(nil)
         let view = CardView(rootView: HUDView(state: state))
         view.contextMenu = menu
         view.dragFile = dragFile
@@ -231,6 +237,7 @@ final class HUD {
             panel.animator().alphaValue = 1
             panel.animator().setFrame(target, display: true)
         }
+        if case let .failed(_, _, connect?) = state { HotKeyCenter.shared.setReturnAction(connect) }
         if let seconds { scheduleHide(after: seconds) }
     }
 
@@ -247,6 +254,7 @@ final class HUD {
     }
 
     func hide() {
+        HotKeyCenter.shared.setReturnAction(nil)
         hideTimer?.invalidate()
         hideTimer = nil
         let current = shown

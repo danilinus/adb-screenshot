@@ -79,6 +79,8 @@ final class HotKeyCenter {
     var onPress: (() -> Void)?
     private var ref: EventHotKeyRef?
     private var handlerInstalled = false
+    private var returnRefs: [EventHotKeyRef] = []
+    private var onReturn: (() -> Void)?
 
     @discardableResult
     func register(_ shortcut: Shortcut?) -> Bool {
@@ -94,12 +96,35 @@ final class HotKeyCenter {
         ref = nil
     }
 
+    /// Временно перехватывает Enter, пока на экране уведомление с кнопкой.
+    /// Остальные клавиши по-прежнему получает программа пользователя. nil отключает перехват.
+    func setReturnAction(_ action: (() -> Void)?) {
+        returnRefs.forEach { UnregisterEventHotKey($0) }
+        returnRefs = []
+        onReturn = action
+        guard action != nil else { return }
+        installHandler()
+        for key in [kVK_Return, kVK_ANSI_KeypadEnter] {
+            var ref: EventHotKeyRef?
+            let id = EventHotKeyID(signature: OSType(0x41444253), id: 2)
+            if RegisterEventHotKey(UInt32(key), 0, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref { returnRefs.append(ref) }
+        }
+    }
+
+    private func pressed(_ id: UInt32) {
+        if id == 2 { onReturn?() } else { onPress?() }
+    }
+
     private func installHandler() {
         guard !handlerInstalled else { return }
         handlerInstalled = true
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
-            DispatchQueue.main.async { HotKeyCenter.shared.onPress?() }
+        InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
+            var id = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                              MemoryLayout<EventHotKeyID>.size, nil, &id)
+            let number = id.id
+            DispatchQueue.main.async { HotKeyCenter.shared.pressed(number) }
             return noErr
         }, 1, &spec, nil, nil)
     }
