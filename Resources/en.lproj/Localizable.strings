@@ -56,3 +56,17 @@
 "Icon" = "Icon";
 "Language" = "Language";
 "System default" = "System default";
+"Connection by IP" = "Connect by IP";
+"Connect by IP" = "Connect by IP";
+"Connect" = "Connect";
+"Cancel" = "Cancel";
+"Connecting…" = "Connecting…";
+"Could not connect to %@" = "Could not connect to %@";
+"Check the address and debugging over Wi‑Fi" = "Check the address and debugging over Wi‑Fi";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used.";
+"Edit" = "Edit";
+"Undo" = "Undo";
+"Cut" = "Cut";
+"Copy" = "Copy";
+"Paste" = "Paste";
+"Select All" = "Select All";

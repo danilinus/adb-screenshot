@@ -25,10 +25,10 @@ From Spotlight or with a keyboard shortcut. No Android Studio, no terminal.
 
 - **Spotlight.** Type `adb`, press Enter: the screenshot is in the clipboard and focus returns to the app you were using.
 - **Global shortcut.** <kbd>⌥</kbd><kbd>⇧</kbd><kbd>A</kbd> by default; change it in Settings.
-- **Preview in the corner.** Click to open the screenshot, right-click for Finder and Settings.
+- **Preview in the corner.** Drag the screenshot from it into another app or folder. Click to open it, right-click for Finder and Settings.
 - **Saving to a folder.** `~/Pictures/ADB Screenshots` by default; pick another folder or turn saving off.
 - **Several devices.** A menu opens at the cursor: the last used device first, then phones, then emulators. Enter picks the first one.
-- **USB and Wi‑Fi.** A phone connected both ways is listed once.
+- **USB and Wi‑Fi.** If no phone is found, connect one by IP right from the notification; the last address is already filled in. A phone connected both ways is listed once.
 
 The interface is available in 13 languages: English, Russian, Ukrainian, Polish, German, French, Spanish, Italian, Portuguese (Brazil), Turkish, Chinese (Simplified), Japanese and Korean. It follows your macOS language by default; pick another one in Settings.
 
@@ -53,7 +53,7 @@ Then open the app from Applications and follow steps 3 and 4 below. To update, r
 3. macOS will block the app because it is not notarized by Apple. Open System Settings → Privacy & Security and click Open Anyway. You only need to do this once.
 4. To keep the shortcut available, turn on Launch at login in the app's Settings.
 
-[USB debugging](https://developer.android.com/studio/debug/dev-options) must be enabled on the phone. For a phone connected over Wi‑Fi, macOS may ask for permission to access the local network.
+[USB debugging](https://developer.android.com/studio/debug/dev-options) must be enabled on the phone. For Wi‑Fi on Android 11 or later, [pair the phone](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi) with your Mac once, using `adb pair` or Android Studio. When connecting over Wi‑Fi, macOS may ask for permission to access the local network.
 
 ## Settings
 

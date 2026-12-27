@@ -30,6 +30,21 @@ check(errorTitle("offline") == "Device is offline", "офлайн")
 check(errorTitle("emulator", emulators: false) == "No device connected", "только эмулятор при отключённых эмуляторах")
 check(names("emulator") == ["Pixel 8 API 35"], "единственный эмулятор")
 
+let addresses = ["192.168.1.5": "192.168.1.5:5555", " 192.168.1.5:37099\n": "192.168.1.5:37099", "192,168,1,5": "192.168.1.5:5555",
+                 "pixel.local": "pixel.local:5555", "[fe80::1]:5555": "[fe80::1]:5555"]
+check(addresses.allSatisfy { ADB.address(from: $0) == $1 }, "адрес дополняется портом, запятые становятся точками")
+check(["", "  ", "-s", "1.2.3.4:", "1.2.3.4:0", "1.2.3.4:70000", "1.2.3.4 x", "a:b:c"].allSatisfy { ADB.address(from: $0) == nil }, "неверный адрес не принимается")
+func connect(_ address: String) -> Result<Device, Error> { Result { try adb("none").connect(to: address) } }
+func connectError(_ address: String) -> ShotError? {
+    if case let .failure(e) = connect(address) { return e as? ShotError }
+    return nil
+}
+check((try? connect("10.0.0.2:5555").get())?.id == "WIFI1", "подключение по IP")
+check((try? connect("10.0.0.3:5555").get())?.id == "USB1", "уже подключённый телефон — не ошибка")
+check(connectError("10.0.0.4:5555")?.title == "Device access denied", "по IP нужно разрешение на телефоне")
+check(connectError("10.0.0.5:5555")?.title == "Could not connect to 10.0.0.5:5555", "нет связи, хотя код возврата adb нулевой")
+check([connectError("10.0.0.5:5555")?.offersConnect, connectError("10.0.0.4:5555")?.offersConnect] == [true, true], "после неудачи адрес можно исправить")
+
 let phone = Device(serial: "usb1", id: "USB1", name: "Pixel USB", isEmulator: false)
 check((try? adb("mixed").screenshot(phone))?.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]), "предупреждение перед PNG отбрасывается")
 check((try? adb("broken").screenshot(phone)) == nil, "вывод без PNG — ошибка")
@@ -55,6 +70,9 @@ s.menuBarIcon = .framedPhone
 check(Settings(store: store).menuBarIcon == .framedPhone, "выбранный значок сохраняется")
 store.set("unknown", forKey: "menuBarIcon")
 check(Settings(store: store).menuBarIcon == .framedLetters, "неизвестный значок заменяется обычным")
+check(s.lastAddress.isEmpty, "адреса ещё не вводили")
+s.lastAddress = "192.168.1.5"
+check(Settings(store: store).lastAddress == "192.168.1.5", "последний адрес запоминается")
 store.removePersistentDomain(forName: suite)
 
 check(!LoginItem.needsRefresh(["ProgramArguments": ["/bin/sh"]]), "вторая копия не перехватывает автозапуск")

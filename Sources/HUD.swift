@@ -2,9 +2,60 @@ import AppKit
 import SwiftUI
 
 enum HUDState {
-    case working
+    case working(String)
     case done(image: NSImage, device: String, saved: String?, warning: String?)
-    case failed(title: String, detail: String)
+    case failed(title: String, detail: String, connect: (() -> Void)? = nil)
+    case address(last: String, connect: (String) -> Void, cancel: () -> Void)
+
+    /// Кнопки и поле ввода сами обрабатывают щелчки, остальное уведомление нажимается целиком.
+    var hasControls: Bool {
+        switch self {
+        case let .failed(_, _, connect): connect != nil
+        case .address: true
+        default: false
+        }
+    }
+}
+
+/// Поле для IP-адреса телефона прямо в уведомлении.
+private struct AddressForm: View {
+    @State var text: String
+    let connect: (String) -> Void
+    let cancel: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "wifi").foregroundStyle(.green)
+                Text(L("Connection by IP"))
+            }
+            .font(.system(size: 13, weight: .semibold))
+            TextField("", text: $text, prompt: Text(verbatim: "192.168.1.5:5555"))
+                .textFieldStyle(.roundedBorder)
+                .font(.system(size: 13).monospacedDigit())
+                .autocorrectionDisabled()
+                .focused($focused)
+                .onSubmit(submit) // Enter в поле не доходит до кнопки по умолчанию
+                .accessibilityLabel(L("Connection by IP"))
+            Text(L("The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used."))
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button(L("Cancel"), action: cancel).keyboardShortcut(.cancelAction)
+                Button(L("Connect"), action: submit)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(ADB.address(from: text) == nil)
+            }
+        }
+        .frame(width: 270)
+        .onAppear { focused = true }
+    }
+
+    private func submit() {
+        if ADB.address(from: text) != nil { connect(text) }
+    }
 }
 
 struct HUDView: View {
@@ -12,30 +63,34 @@ struct HUDView: View {
 
     var body: some View {
         content
-            .padding(12)
+            .padding(Self.inset)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(nsColor: .windowBackgroundColor))
                 .shadow(color: .black.opacity(0.28), radius: 12, y: 5))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
-            .padding(22)
+            .padding(Self.margin)
             .fixedSize()
     }
 
-    private func thumb(_ image: NSImage) -> CGSize {
+    /// Поле вокруг карточки, в котором помещается тень.
+    static let margin: CGFloat = 22
+    static let inset: CGFloat = 12
+
+    static func thumb(_ image: NSImage) -> CGSize {
         let k = min(260 / max(image.size.width, 1), 260 / max(image.size.height, 1))
         return CGSize(width: image.size.width * k, height: image.size.height * k)
     }
 
     @ViewBuilder private var content: some View {
         switch state {
-        case .working:
+        case let .working(title):
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text(L("Taking a screenshot…")).font(.system(size: 13, weight: .medium))
+                Text(title).font(.system(size: 13, weight: .medium))
             }
         case let .done(image, device, saved, warning):
             VStack(spacing: 10) {
                 Image(nsImage: image).resizable().interpolation(.high)
-                    .frame(width: thumb(image).width, height: thumb(image).height)
+                    .frame(width: Self.thumb(image).width, height: Self.thumb(image).height)
                     .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.primary.opacity(0.15)))
                 VStack(spacing: 2) {
@@ -49,34 +104,91 @@ struct HUDView: View {
                 }
                 .lineLimit(1)
             }
-        case let .failed(title, detail):
+        case let .failed(title, detail, connect):
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 20)).foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 13, weight: .semibold))
                     Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
+                    if let connect {
+                        Button(L("Connect by IP"), action: connect).controlSize(.small).padding(.top, 5)
+                    }
                 }
             }
+        case let .address(last, connect, cancel):
+            AddressForm(text: last, connect: connect, cancel: cancel)
         }
     }
 }
 
-private final class ClickView: NSHostingView<HUDView> {
+/// Отдельный объект, а не сам CardView: в новых SDK NSHostingView уже соответствует NSDraggingSource, в старых — нет.
+private final class DragSource: NSObject, NSDraggingSource {
+    var isActive = false
+    var onEnd: ((_ dropped: Bool) -> Void)?
+
+    /// Только копирование: иначе Finder переместил бы файл из папки со снимками.
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { .copy }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        isActive = false
+        onEnd?(!operation.isEmpty)
+    }
+}
+
+private final class CardView: NSHostingView<HUDView> {
     var onClick: (() -> Void)?
     var contextMenu: NSMenu?
+    /// Файл снимка создаётся, только когда его начали перетаскивать.
+    var dragFile: (() -> URL?)?
+    let drag = DragSource()
+    private var pressed: NSEvent?
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func mouseDown(with event: NSEvent) { onClick?() }
+
+    override func mouseDown(with event: NSEvent) {
+        if rootView.state.hasControls { return super.mouseDown(with: event) }
+        pressed = event
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard !rootView.state.hasControls else { return super.mouseDragged(with: event) }
+        guard let start = pressed, case let .done(image, _, _, _) = rootView.state,
+              hypot(event.locationInWindow.x - start.locationInWindow.x, event.locationInWindow.y - start.locationInWindow.y) > 3,
+              let file = dragFile?() else { return }
+        pressed = nil
+        drag.isActive = true
+        let item = NSDraggingItem(pasteboardWriter: file as NSURL)
+        let size = HUDView.thumb(image)
+        let top = HUDView.margin + HUDView.inset
+        item.setDraggingFrame(NSRect(x: (bounds.width - size.width) / 2, y: isFlipped ? top : bounds.height - top - size.height,
+                                     width: size.width, height: size.height), contents: image)
+        beginDraggingSession(with: [item], event: start, source: drag)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if rootView.state.hasControls { return super.mouseUp(with: event) }
+        if pressed != nil { pressed = nil; onClick?() }
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         if let contextMenu { NSMenu.popUpContextMenu(contextMenu, with: event, for: self) }
     }
 }
 
+/// Окно уведомления берёт клавиатуру, только пока в нём есть поле ввода. Программа пользователя остаётся активной.
+private final class CardPanel: NSPanel {
+    var acceptsTyping = false
+    override var canBecomeKey: Bool { acceptsTyping }
+}
+
 final class HUD {
-    private let panel: NSPanel
+    private let panel: CardPanel
     private var hideTimer: Timer?
+    private var shown = 0
+    private var mouseAtShow = NSPoint.zero
 
     init() {
-        panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel = CardPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.level = .statusBar
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -87,40 +199,62 @@ final class HUD {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
     }
 
-    func show(_ state: HUDState, for seconds: TimeInterval?, menu: NSMenu? = nil, onClick: (() -> Void)? = nil) {
+    func show(_ state: HUDState, for seconds: TimeInterval?, menu: NSMenu? = nil, dragFile: (() -> URL?)? = nil, onClick: (() -> Void)? = nil) {
         hideTimer?.invalidate()
-        let view = ClickView(rootView: HUDView(state: state))
+        hideTimer = nil
+        shown += 1
+        let view = CardView(rootView: HUDView(state: state))
         view.contextMenu = menu
+        view.dragFile = dragFile
         view.onClick = { [weak self] in onClick?(); self?.hide() }
+        view.drag.onEnd = { [weak self, weak view] dropped in
+            guard let self, self.panel.contentView === view else { return } // уже показано другое уведомление
+            if dropped { self.hide() } else { self.scheduleHide(after: 2) }
+        }
         let size = view.fittingSize
         let mouse = NSEvent.mouseLocation
+        mouseAtShow = mouse
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
         let area = screen.visibleFrame
         let target = NSRect(x: area.maxX - size.width, y: area.minY, width: size.width, height: size.height)
 
+        if panel.isKeyWindow { panel.orderOut(nil) } // вернуть клавиатуру программе пользователя
+        if case .address = state { panel.acceptsTyping = true } else { panel.acceptsTyping = false }
         panel.contentView = view
         panel.setFrame(target.offsetBy(dx: 0, dy: -14), display: true)
         panel.alphaValue = 0
         panel.orderFrontRegardless()
+        if panel.acceptsTyping { panel.makeKey() }
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.2
             ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().alphaValue = 1
             panel.animator().setFrame(target, display: true)
         }
-        if let seconds {
-            hideTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in self?.hide() }
+        if let seconds { scheduleHide(after: seconds) }
+    }
+
+    /// Пока курсор на карточке или снимок перетаскивают, уведомление не исчезает.
+    /// Если курсор просто стоял в этом углу, это не считается.
+    private func scheduleHide(after seconds: TimeInterval) {
+        hideTimer?.invalidate()
+        hideTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            let mouse = NSEvent.mouseLocation
+            let hovered = mouse != self.mouseAtShow && self.panel.frame.insetBy(dx: HUDView.margin, dy: HUDView.margin).contains(mouse)
+            if hovered || (self.panel.contentView as? CardView)?.drag.isActive == true { self.scheduleHide(after: 1) } else { self.hide() }
         }
     }
 
     func hide() {
         hideTimer?.invalidate()
         hideTimer = nil
+        let current = shown
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.25
             panel.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
-            guard let self, self.hideTimer == nil, self.panel.alphaValue == 0 else { return }
+            guard let self, self.shown == current else { return }
             self.panel.orderOut(nil)
         })
     }

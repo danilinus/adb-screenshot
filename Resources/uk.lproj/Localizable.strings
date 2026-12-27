@@ -56,3 +56,17 @@
 "Icon" = "Іконка";
 "Language" = "Мова";
 "System default" = "Як у системі";
+"Connection by IP" = "Підключення за IP";
+"Connect by IP" = "Підключити за IP";
+"Connect" = "Підключити";
+"Cancel" = "Скасувати";
+"Connecting…" = "Підключаюся…";
+"Could not connect to %@" = "Немає звʼязку з %@";
+"Check the address and debugging over Wi‑Fi" = "Перевірте адресу та налагодження через Wi‑Fi";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "Адресу й порт показано на телефоні в розділі «Налагодження через Wi‑Fi». Якщо порт не вказано, використовується 5555.";
+"Edit" = "Редагування";
+"Undo" = "Скасувати";
+"Cut" = "Вирізати";
+"Copy" = "Скопіювати";
+"Paste" = "Вставити";
+"Select All" = "Вибрати все";

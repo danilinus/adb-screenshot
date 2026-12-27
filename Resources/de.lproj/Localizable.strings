@@ -56,3 +56,17 @@
 "Icon" = "Symbol";
 "Language" = "Sprache";
 "System default" = "Wie im System";
+"Connection by IP" = "Über IP verbinden";
+"Connect by IP" = "Über IP verbinden";
+"Connect" = "Verbinden";
+"Cancel" = "Abbrechen";
+"Connecting…" = "Verbindung wird hergestellt …";
+"Could not connect to %@" = "Keine Verbindung zu %@";
+"Check the address and debugging over Wi‑Fi" = "Adresse und Debugging über WLAN prüfen";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "Adresse und Port stehen auf dem Telefon unter „Debugging über WLAN“. Ohne Port wird 5555 verwendet.";
+"Edit" = "Bearbeiten";
+"Undo" = "Widerrufen";
+"Cut" = "Ausschneiden";
+"Copy" = "Kopieren";
+"Paste" = "Einsetzen";
+"Select All" = "Alles auswählen";

@@ -1,5 +1,13 @@
 # История версий
 
+## 1.3.0
+
+- Если телефон не найден, в уведомлении есть кнопка «Подключить по IP». Последний введённый адрес уже подставлен, после подключения снимок делается сразу. / Connect a phone by IP right from the notification; the last address is filled in.
+- Снимок можно перетащить из превью в другую программу или папку. / Drag the screenshot from the preview into another app or folder.
+- Пока курсор на уведомлении, оно не исчезает. / The notification stays while the pointer is over it.
+
+Приложение не заверено Apple, поэтому при первом запуске нажмите «Всё равно открыть» в «Системных настройках» → «Конфиденциальность и безопасность». / The app is not notarized: on first launch click Open Anyway in System Settings → Privacy & Security.
+
 ## 1.2.0
 
 - Интерфейс переведён ещё на 11 языков: украинский, польский, немецкий, французский, испанский, итальянский, португальский (Бразилия), турецкий, китайский (упрощённый), японский и корейский. / 11 more interface languages.

@@ -56,3 +56,17 @@
 "Icon" = "Simge";
 "Language" = "Dil";
 "System default" = "Sistem dili";
+"Connection by IP" = "IP ile bağlan";
+"Connect by IP" = "IP ile bağlan";
+"Connect" = "Bağlan";
+"Cancel" = "Vazgeç";
+"Connecting…" = "Bağlanıyor…";
+"Could not connect to %@" = "%@ adresine bağlanılamadı";
+"Check the address and debugging over Wi‑Fi" = "Adresi ve kablosuz hata ayıklamayı kontrol edin";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "Adres ve bağlantı noktası telefonda “Kablosuz hata ayıklama” bölümünde gösterilir. Bağlantı noktası yazılmazsa 5555 kullanılır.";
+"Edit" = "Düzen";
+"Undo" = "Geri Al";
+"Cut" = "Kes";
+"Copy" = "Kopyala";
+"Paste" = "Yapıştır";
+"Select All" = "Tümünü Seç";

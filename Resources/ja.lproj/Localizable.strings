@@ -56,3 +56,17 @@
 "Icon" = "アイコン";
 "Language" = "言語";
 "System default" = "システムの言語";
+"Connection by IP" = "IP で接続";
+"Connect by IP" = "IP で接続";
+"Connect" = "接続";
+"Cancel" = "キャンセル";
+"Connecting…" = "接続中…";
+"Could not connect to %@" = "%@ に接続できません";
+"Check the address and debugging over Wi‑Fi" = "アドレスとワイヤレス デバッグを確認してください";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "アドレスとポートはスマートフォンの「ワイヤレス デバッグ」に表示されます。ポートを省略すると 5555 が使われます。";
+"Edit" = "編集";
+"Undo" = "取り消す";
+"Cut" = "カット";
+"Copy" = "コピー";
+"Paste" = "ペースト";
+"Select All" = "すべてを選択";

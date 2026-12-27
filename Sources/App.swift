@@ -12,7 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var observers: Set<AnyCancellable> = []
     private var busy = false
     private var chosen: Device?
-    private var lastShot: (png: Data, file: URL?, device: String)?
+    private var lastShot: (png: Data, file: URL?, device: String, date: Date)?
+    private var temporaryShot: URL?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMainMenu()
@@ -32,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         log.notice("hotkey registered: \(registered)")
         if !registered, let shortcut = settings.shortcut {
             hud.show(.failed(title: L("Shortcut %@ is taken", shortcut.label), detail: L("Choose another one in Settings")),
-                     for: 6, menu: makeContextMenu(hasShot: false)) { [weak self] in self?.openSettings() }
+                     for: 6, menu: makeContextMenu(hasShot: false), onClick: { [weak self] in self?.openSettings() })
         }
 
         // При входе в систему приложение только ждёт сочетания клавиш, снимок не делает.
@@ -51,16 +52,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Снимок
 
-    func capture(from source: String) {
+    /// С адресом сначала подключает телефон по сети и снимает именно его.
+    func capture(from source: String, connectingTo address: String? = nil) {
         guard !busy else { return }
         busy = true
         log.notice("capture requested: \(source, privacy: .public)")
-        hud.show(.working, for: nil)
+        hud.show(.working(address == nil ? L("Taking a screenshot…") : L("Connecting…")), for: nil)
         let includeEmulators = settings.includeEmulators
         let lastID = settings.lastDeviceID
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let adb = try ADB.locate()
+                if let address {
+                    let device = try adb.connect(to: address)
+                    DispatchQueue.main.async { self.hud.show(.working(L("Taking a screenshot…")), for: nil) }
+                    let png = try adb.screenshot(device)
+                    DispatchQueue.main.async { self.finish(png, device) }
+                    return
+                }
                 let devices = try adb.devices(includeEmulators: includeEmulators, lastUsedID: lastID)
                 var device = devices[0]
                 if devices.count > 1 {
@@ -82,7 +91,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func fail(_ error: ShotError) {
         busy = false
         log.error("capture failed: \(error.title, privacy: .public)")
-        hud.show(.failed(title: error.title, detail: error.detail), for: 4, menu: makeContextMenu(hasShot: false))
+        let connect = error.offersConnect ? { [weak self] in self?.askAddress() ?? () } : nil
+        hud.show(.failed(title: error.title, detail: error.detail, connect: connect), for: connect == nil ? 4 : 8,
+                 menu: makeContextMenu(hasShot: false))
+    }
+
+    private func askAddress() {
+        hud.show(.address(last: settings.lastAddress, connect: { [weak self] text in
+            guard let self, let address = ADB.address(from: text) else { return }
+            self.settings.lastAddress = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.capture(from: "address", connectingTo: address)
+        }, cancel: { [weak self] in self?.hud.hide() }), for: nil)
     }
 
     private func finish(_ png: Data, _ device: Device) {
@@ -107,10 +126,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 log.error("save failed: \(error.localizedDescription)")
             }
         }
-        lastShot = (png, file, device.name)
+        lastShot = (png, file, device.name, Date())
+        temporaryShot = nil
         log.notice("copied \(rep.pixelsWide)x\(rep.pixelsHigh), saved: \(file != nil)")
         hud.show(.done(image: image, device: device.name, saved: file?.path, warning: warning), for: 4,
-                 menu: makeContextMenu(hasShot: true)) { [weak self] in self?.openLastShot() }
+                 menu: makeContextMenu(hasShot: true), dragFile: { [weak self] in self?.lastShotFile() },
+                 onClick: { [weak self] in self?.openLastShot() })
     }
 
     /// Меню у курсора; первый пункт сразу под ним, так что достаточно клика или Enter.
@@ -128,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         menu.popUp(positioning: menu.item(at: 1), at: NSEvent.mouseLocation, in: nil)
-        if chosen != nil { hud.show(.working, for: nil) }
+        if chosen != nil { hud.show(.working(L("Taking a screenshot…")), for: nil) }
         return chosen
     }
 
@@ -195,6 +216,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(submenu, L("Quit"), #selector(quit), key: "q")
         appItem.submenu = submenu
         main.addItem(appItem)
+        // Без этих пунктов в поле адреса не работают ⌘V, ⌘C, ⌘X, ⌘A и ⌘Z.
+        let editItem = NSMenuItem()
+        let edit = NSMenu(title: L("Edit"))
+        edit.addItem(withTitle: L("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: L("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = edit
+        main.addItem(editItem)
         return main
     }
 
@@ -216,10 +247,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openLastShot() {
-        guard let shot = lastShot else { return }
-        if let url = shot.file ?? (try? ShotFile.save(shot.png, deviceName: shot.device, in: FileManager.default.temporaryDirectory)) {
-            NSWorkspace.shared.open(url)
-        }
+        if let url = lastShotFile() { NSWorkspace.shared.open(url) }
+    }
+
+    /// Файл последнего снимка. Если сохранение выключено или файл уже убрали, создаётся временный: его потом удалит macOS.
+    private func lastShotFile() -> URL? {
+        guard let shot = lastShot else { return nil }
+        if let url = [shot.file, temporaryShot].compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) { return url }
+        temporaryShot = try? ShotFile.save(shot.png, deviceName: shot.device, in: FileManager.default.temporaryDirectory, date: shot.date)
+        return temporaryShot
     }
 
     @objc private func revealLastShot() {

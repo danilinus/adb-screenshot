@@ -56,3 +56,17 @@
 "Icon" = "图标";
 "Language" = "语言";
 "System default" = "跟随系统";
+"Connection by IP" = "通过 IP 连接";
+"Connect by IP" = "通过 IP 连接";
+"Connect" = "连接";
+"Cancel" = "取消";
+"Connecting…" = "正在连接…";
+"Could not connect to %@" = "无法连接到 %@";
+"Check the address and debugging over Wi‑Fi" = "请检查地址和无线调试";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "地址和端口显示在手机的“无线调试”中。不填端口则使用 5555。";
+"Edit" = "编辑";
+"Undo" = "撤销";
+"Cut" = "剪切";
+"Copy" = "拷贝";
+"Paste" = "粘贴";
+"Select All" = "全选";

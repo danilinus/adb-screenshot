@@ -56,3 +56,17 @@
 "Icon" = "Значок";
 "Language" = "Язык";
 "System default" = "Как в системе";
+"Connection by IP" = "Подключение по IP";
+"Connect by IP" = "Подключить по IP";
+"Connect" = "Подключить";
+"Cancel" = "Отмена";
+"Connecting…" = "Подключаюсь…";
+"Could not connect to %@" = "Нет связи с %@";
+"Check the address and debugging over Wi‑Fi" = "Проверьте адрес и отладку по Wi‑Fi";
+"The address and port are shown on the phone under “Wireless debugging”. Without a port, 5555 is used." = "Адрес и порт показаны на телефоне в разделе «Отладка по Wi‑Fi». Если порт не указан, используется 5555.";
+"Edit" = "Правка";
+"Undo" = "Отменить";
+"Cut" = "Вырезать";
+"Copy" = "Скопировать";
+"Paste" = "Вставить";
+"Select All" = "Выбрать все";

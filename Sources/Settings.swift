@@ -37,6 +37,12 @@ final class Settings: ObservableObject {
         set { store.set(newValue, forKey: "lastDevice") }
     }
 
+    /// Последний введённый адрес телефона, как его набрал пользователь.
+    var lastAddress: String {
+        get { store.string(forKey: "lastAddress") ?? "" }
+        set { store.set(newValue, forKey: "lastAddress") }
+    }
+
     static var defaultFolder: URL {
         FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("ADB Screenshots")
     }

@@ -3,6 +3,8 @@ import Foundation
 struct ShotError: Error, Equatable {
     let title: String
     let detail: String
+    /// Поможет ли подключение по IP: тогда в уведомлении появится кнопка.
+    var offersConnect = false
 }
 
 struct Device: Equatable {
@@ -46,7 +48,7 @@ struct ADB {
         let data = out.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         killer.cancel()
-        if timedOut { throw ShotError(title: L("Device is not responding"), detail: L("Check the cable or Wi‑Fi")) }
+        if timedOut { throw ShotError(title: L("Device is not responding"), detail: L("Check the cable or Wi‑Fi"), offersConnect: true) }
         return data
     }
 
@@ -73,12 +75,41 @@ struct ADB {
                 throw ShotError(title: L("Device access denied"), detail: L("Allow debugging on the phone screen"))
             }
             if phones.contains(where: { $0.state == "offline" }) {
-                throw ShotError(title: L("Device is offline"), detail: L("Reconnect the phone"))
+                throw ShotError(title: L("Device is offline"), detail: L("Reconnect the phone"), offersConnect: true)
             }
             throw ShotError(title: L("No device connected"),
-                            detail: all.isEmpty ? L("Connect a phone with USB debugging enabled") : L("Emulators are turned off in Settings"))
+                            detail: all.isEmpty ? L("Connect a phone with USB debugging enabled") : L("Emulators are turned off in Settings"),
+                            offersConnect: true)
         }
         return result
+    }
+
+    /// Приводит введённое к виду «адрес:порт». Порт по умолчанию — 5555, как у самого adb.
+    static func address(from input: String) -> String? {
+        // На русской цифровой клавиатуре вместо точки вводится запятая.
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+        let pattern = #/([A-Za-z0-9][A-Za-z0-9._\-]*|\[[0-9A-Fa-f:.]+\])(?::([0-9]{1,5}))?/#
+        guard let match = text.wholeMatch(of: pattern) else { return nil }
+        let port = match.2.flatMap { Int($0) } ?? 5555
+        return (1...65535).contains(port) ? "\(match.1):\(port)" : nil
+    }
+
+    /// Подключает телефон по сети. adb сообщает об ошибке текстом, код возврата у него и тогда нулевой.
+    func connect(to address: String) throws -> Device {
+        let reply = String(decoding: try run(["connect", address], timeout: 12), as: UTF8.self)
+        let denied = ShotError(title: L("Device access denied"), detail: L("Allow debugging on the phone screen"), offersConnect: true)
+        if reply.contains("failed to authenticate") { throw denied }
+        guard reply.contains("connected to \(address)"), !reply.contains("failed to connect") else {
+            throw ShotError(title: L("Could not connect to %@", address), detail: L("Check the address and debugging over Wi‑Fi"), offersConnect: true)
+        }
+        // Сразу после подключения устройство ещё секунду-другую может числиться офлайн.
+        for attempt in 0..<6 {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 0.5) }
+            if let device = describe(address) { return device }
+        }
+        let list = String(decoding: try run(["devices"], timeout: 12), as: UTF8.self)
+        if list.contains("\(address)\tunauthorized") { throw denied }
+        throw ShotError(title: L("Device is offline"), detail: L("Reconnect the phone"), offersConnect: true)
     }
 
     private func describe(_ serial: String) -> Device? {
