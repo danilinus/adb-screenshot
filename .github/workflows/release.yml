@@ -1,0 +1,27 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Сверить тег с версией приложения
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
+          test "v$version" = "$GITHUB_REF_NAME"
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          grep -q . notes.md
+      - run: ./test.sh
+      - run: ./build.sh
+      - name: Создать релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build && shasum -a 256 ADB-Screenshot.zip > ADB-Screenshot.zip.sha256)
+          gh release create "$GITHUB_REF_NAME" build/ADB-Screenshot.zip build/ADB-Screenshot.zip.sha256 \
+            --title "ADB Screenshot ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

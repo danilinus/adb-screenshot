@@ -1,0 +1,77 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="144" height="144" alt="Значок ADB Screenshot">
+
+# ADB Screenshot
+
+**Снимок экрана Android-устройства сразу в буфер обмена Mac**
+
+Из Spotlight или по сочетанию клавиш, без Android Studio и терминала.
+
+[![Релиз](https://img.shields.io/github/v/release/danilinus/adb-screenshot?label=релиз&color=0E8A5A)](https://github.com/danilinus/adb-screenshot/releases/latest)
+[![Сборка](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml/badge.svg)](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#установка)
+[![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-1565C0)](LICENSE)
+
+[English](README.en.md) · **Русский**
+
+<img src="docs/images/ru/preview.png" width="220" alt="Превью снимка с подписью «Скопировано и сохранено»">
+&nbsp;&nbsp;
+<img src="docs/images/ru/settings.png" width="400" alt="Окно настроек">
+
+</div>
+
+## Возможности
+
+- **Запуск из Spotlight.** Наберите `adb` и нажмите Enter: снимок уже в буфере, а фокус вернулся в программу, где вы работали.
+- **Глобальное сочетание клавиш.** По умолчанию <kbd>⌥</kbd><kbd>⇧</kbd><kbd>A</kbd>, меняется в настройках.
+- **Превью в углу экрана.** Щелчок открывает снимок, правый щелчок — меню с Finder и настройками.
+- **Сохранение в папку.** По умолчанию `~/Pictures/ADB Screenshots`; папку можно сменить, а сохранение — выключить.
+- **Несколько устройств.** Откроется меню у курсора: первым стоит последнее использованное, затем телефоны, затем эмуляторы. Enter выбирает первое.
+- **USB и Wi‑Fi.** Телефон, подключённый обоими способами, показывается один раз.
+
+Интерфейс на русском и английском.
+
+## Установка
+
+Нужны macOS 14 или новее и `adb`. Он ставится вместе с Android Studio или отдельно: `brew install android-platform-tools`.
+
+1. Скачайте `ADB-Screenshot.zip` со [страницы релиза](https://github.com/danilinus/adb-screenshot/releases/latest) и распакуйте.
+2. Перенесите **ADB Screenshot** в «Программы» и откройте.
+3. macOS не даст запустить приложение: оно не заверено Apple. Откройте «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Это нужно один раз.
+4. Чтобы сочетание клавиш работало всегда, включите «Запускать при входе в систему» в настройках приложения.
+
+На телефоне должна быть включена [отладка по USB](https://developer.android.com/studio/debug/dev-options?hl=ru). Если телефон подключён по Wi‑Fi, macOS может спросить разрешение на доступ к локальной сети.
+
+## Настройки
+
+Откройте их из значка в строке меню. Если значок скрыт — правым щелчком по превью снимка.
+
+`adb` ищется в `$ANDROID_HOME` и `$ANDROID_SDK_ROOT`, затем в `~/Library/Android/sdk`, Homebrew и MacPorts.
+
+## Приватность
+
+Приложение обращается только к `adb` на вашем Mac. Аналитики и собственных сетевых запросов в нём нет, снимки никуда не отправляются.
+
+## Сборка
+
+Нужен Xcode 16 или новее либо его Command Line Tools.
+
+```bash
+./build.sh   # build/ADB Screenshot.app и ADB-Screenshot.zip, Intel + Apple Silicon
+./test.sh    # проверки с подставным adb, телефон не нужен
+```
+
+`Tools/render/run.sh` обновляет картинки для этой страницы, иконку рисует `Tools/icon`.
+
+### Выпуск версии
+
+Поднимите версию в `Resources/Info.plist`, опишите её в [CHANGELOG.md](CHANGELOG.md) и отправьте тег `vX.Y.Z`. GitHub Actions соберёт приложение и создаст релиз.
+
+## Удаление
+
+Выключите «Запускать при входе в систему», завершите приложение и удалите его из «Программ».
+
+## Лицензия
+
+[MIT](LICENSE). Проект не связан с Google; Android — товарный знак Google LLC.

@@ -1,0 +1,85 @@
+import AppKit
+
+final class Settings: ObservableObject {
+    static let shared = Settings()
+    private let store: UserDefaults
+
+    @Published var saveToFile: Bool { didSet { store.set(saveToFile, forKey: "saveToFile") } }
+    @Published var folder: URL { didSet { store.set(folder.path, forKey: "folder") } }
+    @Published var includeEmulators: Bool { didSet { store.set(includeEmulators, forKey: "includeEmulators") } }
+    @Published var showMenuBarIcon: Bool { didSet { store.set(showMenuBarIcon, forKey: "showMenuBarIcon") } }
+    @Published var shortcutFailed = false
+    @Published var shortcut: Shortcut? {
+        didSet {
+            // Пустой словарь означает «сочетание отключено», отсутствие ключа — «по умолчанию».
+            store.set(shortcut.map { ["key": Int($0.keyCode), "modifiers": Int($0.modifiers)] } ?? [:], forKey: "shortcut")
+        }
+    }
+
+    var lastDeviceID: String? {
+        get { store.string(forKey: "lastDevice") }
+        set { store.set(newValue, forKey: "lastDevice") }
+    }
+
+    static var defaultFolder: URL {
+        FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("ADB Screenshots")
+    }
+
+    init(store: UserDefaults = .standard) {
+        self.store = store
+        store.register(defaults: ["saveToFile": true, "includeEmulators": true, "showMenuBarIcon": true])
+        saveToFile = store.bool(forKey: "saveToFile")
+        includeEmulators = store.bool(forKey: "includeEmulators")
+        showMenuBarIcon = store.bool(forKey: "showMenuBarIcon")
+        folder = store.string(forKey: "folder").map { URL(fileURLWithPath: $0, isDirectory: true) } ?? Self.defaultFolder
+        if let saved = store.dictionary(forKey: "shortcut") {
+            if let key = saved["key"] as? Int, let modifiers = saved["modifiers"] as? Int {
+                shortcut = Shortcut(keyCode: UInt32(key), modifiers: UInt32(modifiers))
+            } else {
+                shortcut = nil
+            }
+        } else {
+            shortcut = .standard
+        }
+    }
+}
+
+/// Автозапуск через LaunchAgent: с ним процесс точно знает, что запущен системой
+/// (аргумент --background), и не делает лишний снимок при входе.
+enum LoginItem {
+    static let label = "io.github.danilinus.adb-screenshot"
+    static let backgroundFlag = "--background"
+    private static var plist: URL {
+        URL(fileURLWithPath: NSHomeDirectory() + "/Library/LaunchAgents/\(label).plist")
+    }
+
+    static var isEnabled: Bool { FileManager.default.fileExists(atPath: plist.path) }
+
+    /// macOS запускает только что скачанное приложение из временной папки: такой путь запоминать нельзя.
+    static var isAvailable: Bool { !Bundle.main.bundlePath.contains("/AppTranslocation/") }
+
+    static func enable() throws {
+        guard let executable = Bundle.main.executablePath else { return }
+        let content: [String: Any] = [
+            "Label": label,
+            "ProgramArguments": [executable, backgroundFlag],
+            "RunAtLoad": true,
+            "ProcessType": "Interactive",
+            "LimitLoadToSessionType": "Aqua",
+            "AbandonProcessGroup": true, // не завершать сервер adb вместе с приложением
+            "AssociatedBundleIdentifiers": label,
+        ]
+        let data = try PropertyListSerialization.data(fromPropertyList: content, format: .xml, options: 0)
+        try FileManager.default.createDirectory(at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: plist, options: .atomic)
+    }
+
+    static func disable() throws {
+        if isEnabled { try FileManager.default.removeItem(at: plist) }
+    }
+
+    /// Приложение могли переместить: обновляем путь.
+    static func refresh() {
+        if isEnabled && isAvailable { try? enable() }
+    }
+}

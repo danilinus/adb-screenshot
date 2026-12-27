@@ -1,0 +1,27 @@
+#!/bin/sh
+# Подставной adb: сценарий выбирается переменной FAKE_ADB.
+if [ "$1" = devices ]; then
+  echo "List of devices attached"
+  case "$FAKE_ADB" in
+    mixed) printf 'emulator-5554\tdevice\n10.0.0.2:5555\tdevice\nusb1\tdevice\n10.0.0.9:5555\tdevice\nzzz\tunauthorized\n' ;;
+    same) printf '10.0.0.3:5555\tdevice\nusb1\tdevice\n' ;;
+    unauthorized) printf 'usb1\tunauthorized\n' ;;
+    offline) printf 'usb1\toffline\n' ;;
+    emulator) printf 'emulator-5554\tdevice\n' ;;
+  esac
+  exit 0
+fi
+# -s SERIAL shell|exec-out …
+if [ "$3" = exec-out ]; then
+  [ "$FAKE_ADB" = broken ] && { echo "error"; exit 1; }
+  if [ -n "$FAKE_PNG" ]; then exec cat "$FAKE_PNG"; fi
+  printf '[Warning] Multiple displays were found\n\211PNG\r\n\032\ndata'
+  exit 0
+fi
+# qemu, qemu, avd, avd, serial, market name, manufacturer, model
+case "$2" in
+  emulator-5554) printf '1\n1\nPixel_8_API_35\n\nEMULATOR35X1\n\nGoogle\nsdk_gphone64\n' ;;
+  10.0.0.9:5555) printf '\n1\nRemote_AVD\n\nEMULATOR35X1\n\nGoogle\nsdk_gphone64\n' ;;
+  10.0.0.2:5555) printf '\n\n\n\nWIFI1\nNord WiFi\nOnePlus\nCPH1\n' ;;
+  usb1|10.0.0.3:5555) printf '\n\n\n\nUSB1\n\nPixel\nPixel USB\n' ;;
+esac
