@@ -34,7 +34,17 @@
 
 ## Установка
 
-Нужны macOS 14 или новее и `adb`. Он ставится вместе с Android Studio или отдельно: `brew install android-platform-tools`.
+Нужны macOS 14 или новее и `adb`. Он ставится вместе с Android Studio или отдельно: `brew install --cask android-platform-tools`.
+
+**Через [Homebrew](https://brew.sh/)**
+
+```bash
+brew install danilinus/tap/adb-screenshot
+```
+
+Затем откройте приложение из «Программ» и выполните шаги 3 и 4 ниже. Обновление: `brew upgrade adb-screenshot`; новая версия заработает после перезапуска приложения.
+
+**Вручную**
 
 1. Скачайте `ADB-Screenshot.dmg` со [страницы релиза](https://github.com/danilinus/adb-screenshot/releases/latest). Файл один для Intel и Apple Silicon.
 2. Откройте его и перетащите приложение в «Программы», затем запустите оттуда. В русской macOS оно называется «ADB Скриншот».
@@ -69,11 +79,11 @@
 
 ### Выпуск версии
 
-Поднимите версию в `Resources/Info.plist`, опишите её в [CHANGELOG.md](CHANGELOG.md) и отправьте тег `vX.Y.Z`. GitHub Actions соберёт приложение и создаст релиз.
+Поднимите версию в `Resources/Info.plist`, опишите её в [CHANGELOG.md](CHANGELOG.md) и отправьте тег `vX.Y.Z`. GitHub Actions соберёт приложение и создаст релиз. [Каталог Homebrew](https://github.com/danilinus/homebrew-tap) подхватит его в течение суток, сразу — `gh workflow run update -R danilinus/homebrew-tap`.
 
 ## Удаление
 
-Выключите «Запускать при входе в систему», завершите приложение и удалите его из «Программ».
+Выключите «Запускать при входе в систему», завершите приложение и удалите его из «Программ». Если ставили через Homebrew: `brew uninstall --zap adb-screenshot`.
 
 ## Лицензия
 

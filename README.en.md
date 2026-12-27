@@ -34,7 +34,17 @@ The interface is available in English and Russian.
 
 ## Installation
 
-You need macOS 14 or later and `adb`. It comes with Android Studio, or install it separately: `brew install android-platform-tools`.
+You need macOS 14 or later and `adb`. It comes with Android Studio, or install it separately: `brew install --cask android-platform-tools`.
+
+**With [Homebrew](https://brew.sh/)**
+
+```bash
+brew install danilinus/tap/adb-screenshot
+```
+
+Then open the app from Applications and follow steps 3 and 4 below. To update, run `brew upgrade adb-screenshot` and restart the app.
+
+**Manually**
 
 1. Download `ADB-Screenshot.dmg` from the [latest release](https://github.com/danilinus/adb-screenshot/releases/latest). One file covers Intel and Apple Silicon.
 2. Open it, drag the app to Applications, then launch it from there.
@@ -67,7 +77,7 @@ Requires Xcode 16 or later, or its Command Line Tools.
 
 ## Uninstalling
 
-Turn off Launch at login, quit the app and delete it from Applications.
+Turn off Launch at login, quit the app and delete it from Applications. If you used Homebrew: `brew uninstall --zap adb-screenshot`.
 
 ## License
 
