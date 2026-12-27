@@ -25,8 +25,19 @@ enum StatusIcon {
         case .letters:
             image = draw(width: 28) { c, rect in fillLetters(c, rect, size: 12) }
         case .camera:
-            image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: nil)?
-                .withSymbolConfiguration(.init(pointSize: 15, weight: .regular)) ?? make(.framedPhone)
+            image = draw(width: 20) { c, rect in
+                strokeFrame(c, rect)
+                // Корпус с выступом видоискателя, 9 × 7,5 pt, по центру рамки.
+                let body = CGRect(x: rect.midX - 4.5, y: rect.midY - 3.75, width: 9, height: 6.5)
+                let bump = CGRect(x: rect.midX - 2, y: body.maxY - 1.5, width: 4, height: 2.5)
+                let shape = CGPath(roundedRect: body, cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
+                    .union(CGPath(roundedRect: bump, cornerWidth: 0.9, cornerHeight: 0.9, transform: nil))
+                func lens(_ r: CGFloat) -> CGPath {
+                    CGPath(ellipseIn: CGRect(x: body.midX - r, y: body.midY - r, width: r * 2, height: r * 2), transform: nil)
+                }
+                c.addPath(shape.subtracting(lens(2.1)).union(lens(1.1)))
+                c.fillPath()
+            }
         }
         image.isTemplate = true
         image.accessibilityDescription = kind.title
