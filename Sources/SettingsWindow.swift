@@ -106,7 +106,7 @@ struct SettingsView: View {
             }
 
             HStack {
-                Text("ADB Screenshot \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                Text("\(L("ADB Screenshot")) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Link("GitHub", destination: URL(string: "https://github.com/danilinus/adb-screenshot")!)

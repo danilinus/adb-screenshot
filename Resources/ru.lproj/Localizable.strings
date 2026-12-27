@@ -23,14 +23,15 @@
 "Taking a screenshot…" = "Снимаю экран…";
 "Copied" = "Скопировано";
 "Copied and saved" = "Скопировано и сохранено";
-"Take Screenshot" = "Сделать снимок";
+"ADB Screenshot" = "ADB Скриншот";
+"Take ADB Screenshot" = "Сделать снимок ADB";
 "Open Screenshots Folder" = "Открыть папку со снимками";
 "Settings…" = "Настройки…";
 "Quit" = "Завершить";
 "Close" = "Закрыть";
 "Open" = "Открыть";
 "Show in Finder" = "Показать в Finder";
-"ADB Screenshot Settings" = "Настройки ADB Screenshot";
+"ADB Screenshot Settings" = "Настройки ADB Скриншот";
 "Keyboard shortcut" = "Сочетание клавиш";
 "Press a shortcut…" = "Нажмите сочетание…";
 "Not set" = "Не задано";

@@ -134,8 +134,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let statusItem { NSStatusBar.system.removeStatusItem(statusItem) }
             statusItem = nil
         } else if statusItem == nil {
-            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            item.button?.image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "ADB Screenshot")
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            item.button?.image = StatusIcon.make()
+            item.button?.toolTip = L("ADB Screenshot")
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
@@ -145,7 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let shot = add(menu, L("Take Screenshot"), #selector(takeScreenshot))
+        let shot = add(menu, L("Take ADB Screenshot"), #selector(takeScreenshot))
         if let shortcut = settings.shortcut, let key = Shortcut.character(for: shortcut.keyCode) {
             shot.keyEquivalent = key
             shot.keyEquivalentModifierMask = shortcut.flags

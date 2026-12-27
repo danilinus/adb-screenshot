@@ -23,7 +23,8 @@
 "Taking a screenshot…" = "Taking a screenshot…";
 "Copied" = "Copied";
 "Copied and saved" = "Copied and saved";
-"Take Screenshot" = "Take Screenshot";
+"ADB Screenshot" = "ADB Screenshot";
+"Take ADB Screenshot" = "Take ADB Screenshot";
 "Open Screenshots Folder" = "Open Screenshots Folder";
 "Settings…" = "Settings…";
 "Quit" = "Quit";

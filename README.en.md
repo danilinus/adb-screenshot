@@ -45,7 +45,7 @@ You need macOS 14 or later and `adb`. It comes with Android Studio, or install i
 
 ## Settings
 
-Open them from the menu bar icon. If the icon is hidden, right-click the screenshot preview.
+Open them from the **ADB** icon in the menu bar. If the icon is hidden, right-click the screenshot preview.
 
 The app looks for `adb` in `$ANDROID_HOME` and `$ANDROID_SDK_ROOT`, then in `~/Library/Android/sdk`, Homebrew and MacPorts.
 

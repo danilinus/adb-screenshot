@@ -1,1 +1,4 @@
+// Под этим именем приложение видно в Finder и Spotlight, если система на русском.
+"CFBundleDisplayName" = "ADB Скриншот";
+"CFBundleName" = "ADB Скриншот";
 "NSLocalNetworkUsageDescription" = "Нужно, чтобы adb мог снимать экран телефона, подключённого по Wi‑Fi.";

@@ -4,6 +4,7 @@
   <key>CFBundleIdentifier</key><string>io.github.danilinus.adb-screenshot</string>
   <key>CFBundleName</key><string>ADB Screenshot</string>
   <key>CFBundleDisplayName</key><string>ADB Screenshot</string>
+  <key>LSHasLocalizedDisplayName</key><true/>
   <key>CFBundleExecutable</key><string>adb-screenshot</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
