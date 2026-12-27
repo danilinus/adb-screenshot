@@ -75,7 +75,7 @@ Requires Xcode 16 or later, or its Command Line Tools.
 ./Tools/dmg/build.sh   # build/ADB-Screenshot.dmg, after build.sh
 ```
 
-`Tools/demo/demo.sh start` runs the installed app with two made-up phones and an emulator so you can try the device menu; `stop` puts everything back.
+`Tools/demo/demo.sh start` runs the installed app with two made-up phones and an emulator so you can try the device menu; `start ip` runs the build from `build/` with no phone so you can try connecting by IP; `stop` puts everything back.
 
 ## Uninstalling
 

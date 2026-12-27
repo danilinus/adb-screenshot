@@ -3,6 +3,18 @@
 demo=$(cd "$(dirname "$0")/../.." && pwd)
 real=$(cat "$demo/real-adb")
 
+# Режим ip: телефона нет, пока его не подключат по адресу. Адреса на .99 не отвечают.
+if [ -f "$demo/ip" ]; then
+  case "$1" in
+    devices) echo "List of devices attached"; exit 0 ;;
+    connect)
+      sleep 1
+      case "$2" in *.99:*) echo "failed to connect to '$2': Connection refused"; exit 0 ;; esac
+      echo "connected to $2"; exit 0 ;;
+    -s) sub=$3; shift 3; set -- -s demo-wifi:5555 "$sub" "$@" ;;
+  esac
+fi
+
 if [ "$1" = devices ]; then
   if [ -n "$real" ]; then "$real" devices | grep -v '^$'; else echo "List of devices attached"; fi
   printf 'demo-usb\tdevice\ndemo-wifi:5555\tdevice\nemulator-5998\tdevice\n'
