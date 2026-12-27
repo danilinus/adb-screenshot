@@ -45,12 +45,16 @@ try? FileManager.default.removeItem(at: folder)
 let suite = "adb-screenshot-tests-\(UUID().uuidString)"
 let store = UserDefaults(suiteName: suite)!
 let s = Settings(store: store)
-check(s.shortcut == .standard && s.saveToFile, "настройки по умолчанию")
+check(s.shortcut == .standard && s.saveToFile && s.menuBarIcon == .framedLetters, "настройки по умолчанию")
 s.shortcut = nil; s.saveToFile = false; s.folder = folder
 let again = Settings(store: store)
 check(again.shortcut == nil && !again.saveToFile && again.folder.path == folder.path, "настройки сохраняются, сочетание можно отключить")
 s.shortcut = Shortcut(keyCode: 122, modifiers: 256)
 check(Settings(store: store).shortcut?.label == "⌘F1", "своё сочетание сохраняется")
+s.menuBarIcon = .framedPhone
+check(Settings(store: store).menuBarIcon == .framedPhone, "выбранный значок сохраняется")
+store.set("unknown", forKey: "menuBarIcon")
+check(Settings(store: store).menuBarIcon == .framedLetters, "неизвестный значок заменяется обычным")
 store.removePersistentDomain(forName: suite)
 
 print(failures == 0 ? "Все проверки пройдены" : "Ошибок: \(failures)")

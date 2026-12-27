@@ -49,3 +49,8 @@
 "Show icon in the menu bar" = "Показывать значок в строке меню";
 "Move the app to Applications to launch it at login." = "Чтобы включить автозапуск, переместите приложение в «Программы».";
 "Without the icon, right-click the screenshot preview to open Settings." = "Без значка настройки открываются правым кликом по превью снимка.";
+"ADB in a frame" = "ADB в рамке";
+"Phone in a frame" = "Телефон в рамке";
+"ADB" = "ADB";
+"Camera" = "Камера";
+"Icon" = "Значок";

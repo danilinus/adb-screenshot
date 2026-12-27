@@ -1,5 +1,19 @@
 import AppKit
 
+enum MenuBarIcon: String, CaseIterable, Identifiable {
+    case framedLetters, framedPhone, letters, camera
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .framedLetters: L("ADB in a frame")
+        case .framedPhone: L("Phone in a frame")
+        case .letters: L("ADB")
+        case .camera: L("Camera")
+        }
+    }
+}
+
 final class Settings: ObservableObject {
     static let shared = Settings()
     private let store: UserDefaults
@@ -8,6 +22,7 @@ final class Settings: ObservableObject {
     @Published var folder: URL { didSet { store.set(folder.path, forKey: "folder") } }
     @Published var includeEmulators: Bool { didSet { store.set(includeEmulators, forKey: "includeEmulators") } }
     @Published var showMenuBarIcon: Bool { didSet { store.set(showMenuBarIcon, forKey: "showMenuBarIcon") } }
+    @Published var menuBarIcon: MenuBarIcon { didSet { store.set(menuBarIcon.rawValue, forKey: "menuBarIcon") } }
     @Published var shortcutFailed = false
     @Published var shortcut: Shortcut? {
         didSet {
@@ -31,6 +46,7 @@ final class Settings: ObservableObject {
         saveToFile = store.bool(forKey: "saveToFile")
         includeEmulators = store.bool(forKey: "includeEmulators")
         showMenuBarIcon = store.bool(forKey: "showMenuBarIcon")
+        menuBarIcon = store.string(forKey: "menuBarIcon").flatMap(MenuBarIcon.init) ?? .framedLetters
         folder = store.string(forKey: "folder").map { URL(fileURLWithPath: $0, isDirectory: true) } ?? Self.defaultFolder
         if let saved = store.dictionary(forKey: "shortcut") {
             if let key = saved["key"] as? Int, let modifiers = saved["modifiers"] as? Int {

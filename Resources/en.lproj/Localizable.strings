@@ -49,3 +49,8 @@
 "Show icon in the menu bar" = "Show icon in the menu bar";
 "Move the app to Applications to launch it at login." = "Move the app to Applications to launch it at login.";
 "Without the icon, right-click the screenshot preview to open Settings." = "Without the icon, right-click the screenshot preview to open Settings.";
+"ADB in a frame" = "ADB in a frame";
+"Phone in a frame" = "Phone in a frame";
+"ADB" = "ADB";
+"Camera" = "Camera";
+"Icon" = "Icon";

@@ -17,7 +17,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMainMenu()
         LoginItem.refresh()
-        settings.$showMenuBarIcon.sink { [weak self] in self?.setStatusItem(visible: $0) }.store(in: &observers)
+        settings.$showMenuBarIcon.combineLatest(settings.$menuBarIcon)
+            .sink { [weak self] in self?.setStatusItem(visible: $0, icon: $1) }
+            .store(in: &observers)
 
         HotKeyCenter.shared.onPress = { [weak self] in self?.capture(from: "hotkey") }
         let registered = HotKeyCenter.shared.register(settings.shortcut)
@@ -129,19 +131,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Меню
 
-    private func setStatusItem(visible: Bool) {
-        if !visible {
+    private func setStatusItem(visible: Bool, icon: MenuBarIcon) {
+        guard visible else {
             if let statusItem { NSStatusBar.system.removeStatusItem(statusItem) }
             statusItem = nil
-        } else if statusItem == nil {
+            return
+        }
+        if statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.button?.image = StatusIcon.make()
             item.button?.toolTip = L("ADB Screenshot")
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
             statusItem = item
         }
+        statusItem?.button?.image = StatusIcon.make(icon)
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

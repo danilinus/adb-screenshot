@@ -1,47 +1,76 @@
 import AppKit
 import CoreText
 
-/// Значок строки меню: рамка видоискателя с буквами ADB. Шаблонный, цвет подбирает система.
+/// Значки строки меню. Все шаблонные: цвет подбирает система.
 enum StatusIcon {
-    private static let size = NSSize(width: 32, height: 18)
     private static let line: CGFloat = 1.5
-    private static let arm: CGFloat = 5
-    private static let bend: CGFloat = 3
 
-    static func make() -> NSImage {
-        let image = NSImage(size: size, flipped: false) { rect in
-            guard let c = NSGraphicsContext.current?.cgContext else { return false }
-            c.setStrokeColor(.black)
-            c.setFillColor(.black)
-            c.setLineWidth(line)
-            c.setLineCap(.round)
-
-            let frame = rect.insetBy(dx: line / 2 + 0.25, dy: line / 2 + 0.75)
-            for (x, dx) in [(frame.minX, CGFloat(1)), (frame.maxX, -1)] {
-                for (y, dy) in [(frame.minY, CGFloat(1)), (frame.maxY, -1)] {
-                    c.move(to: CGPoint(x: x + dx * arm, y: y))
-                    c.addArc(tangent1End: CGPoint(x: x, y: y), tangent2End: CGPoint(x: x, y: y + dy * arm), radius: bend)
-                    c.addLine(to: CGPoint(x: x, y: y + dy * arm))
-                }
+    static func make(_ kind: MenuBarIcon) -> NSImage {
+        let image: NSImage
+        switch kind {
+        case .framedLetters:
+            image = draw(width: 32) { c, rect in
+                strokeFrame(c, rect)
+                fillLetters(c, rect, size: 9)
             }
-            c.strokePath()
-
-            // Центрируем контур самих букв: метрики строки округляются и сдвигают текст.
-            let letters = outline("ADB")
-            let box = letters.boundingBoxOfPath
-            c.translateBy(x: rect.midX - box.midX, y: rect.midY - box.midY)
-            c.addPath(letters)
-            c.fillPath()
-            return true
+        case .framedPhone:
+            image = draw(width: 20) { c, rect in
+                strokeFrame(c, rect)
+                let phone = CGRect(x: rect.midX - 3.25, y: rect.midY - 5, width: 6.5, height: 10)
+                c.addPath(CGPath(roundedRect: phone, cornerWidth: 1.75, cornerHeight: 1.75, transform: nil))
+                c.addPath(CGPath(roundedRect: CGRect(x: phone.midX - 1, y: phone.minY + 1.25, width: 2, height: 1),
+                                 cornerWidth: 0.5, cornerHeight: 0.5, transform: nil))
+                c.fillPath(using: .evenOdd)
+            }
+        case .letters:
+            image = draw(width: 28) { c, rect in fillLetters(c, rect, size: 12) }
+        case .camera:
+            image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 15, weight: .regular)) ?? make(.framedPhone)
         }
         image.isTemplate = true
-        image.accessibilityDescription = "ADB Screenshot"
+        image.accessibilityDescription = kind.title
         return image
     }
 
-    private static func outline(_ text: String) -> CGPath {
-        let base = NSFont.systemFont(ofSize: 9, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 9) } ?? base
+    private static func draw(width: CGFloat, _ body: @escaping (CGContext, CGRect) -> Void) -> NSImage {
+        NSImage(size: NSSize(width: width, height: 18), flipped: false) { rect in
+            guard let c = NSGraphicsContext.current?.cgContext else { return false }
+            c.setStrokeColor(.black)
+            c.setFillColor(.black)
+            body(c, rect)
+            return true
+        }
+    }
+
+    /// Уголки видоискателя.
+    private static func strokeFrame(_ c: CGContext, _ rect: CGRect) {
+        let arm: CGFloat = 5, bend: CGFloat = 3
+        let frame = rect.insetBy(dx: line / 2 + 0.25, dy: line / 2 + 0.75)
+        for (x, dx) in [(frame.minX, CGFloat(1)), (frame.maxX, -1)] {
+            for (y, dy) in [(frame.minY, CGFloat(1)), (frame.maxY, -1)] {
+                c.move(to: CGPoint(x: x + dx * arm, y: y))
+                c.addArc(tangent1End: CGPoint(x: x, y: y), tangent2End: CGPoint(x: x, y: y + dy * arm), radius: bend)
+                c.addLine(to: CGPoint(x: x, y: y + dy * arm))
+            }
+        }
+        c.setLineWidth(line)
+        c.setLineCap(.round)
+        c.strokePath()
+    }
+
+    /// Центрируем контур самих букв: метрики строки округляются и сдвигают текст.
+    private static func fillLetters(_ c: CGContext, _ rect: CGRect, size: CGFloat) {
+        let letters = outline("ADB", size: size)
+        let box = letters.boundingBoxOfPath
+        c.translateBy(x: rect.midX - box.midX, y: rect.midY - box.midY)
+        c.addPath(letters)
+        c.fillPath()
+    }
+
+    private static func outline(_ text: String, size: CGFloat) -> CGPath {
+        let base = NSFont.systemFont(ofSize: size, weight: .heavy)
+        let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: size) } ?? base
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font, .kern: 0.3]))
         let path = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {

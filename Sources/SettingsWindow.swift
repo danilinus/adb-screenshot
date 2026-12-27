@@ -95,6 +95,11 @@ struct SettingsView: View {
                 Toggle(L("Launch at login"), isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin))
                     .disabled(!LoginItem.isAvailable)
                 Toggle(L("Show icon in the menu bar"), isOn: $settings.showMenuBarIcon)
+                Picker(L("Icon"), selection: $settings.menuBarIcon) {
+                    ForEach(MenuBarIcon.allCases) { Image(nsImage: StatusIcon.make($0)).accessibilityLabel($0.title) }
+                }
+                .pickerStyle(.segmented)
+                .disabled(!settings.showMenuBarIcon)
             } footer: {
                 if !LoginItem.isAvailable {
                     note(L("Move the app to Applications to launch it at login."))
