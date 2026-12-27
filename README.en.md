@@ -62,6 +62,8 @@ Requires Xcode 16 or later, or its Command Line Tools.
 ./test.sh    # checks against a fake adb, no phone needed
 ```
 
+`Tools/demo/demo.sh start` runs the installed app with two made-up phones and an emulator so you can try the device menu; `stop` puts everything back.
+
 ## Uninstalling
 
 Turn off Launch at login, quit the app and delete it from Applications.

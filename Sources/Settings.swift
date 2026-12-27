@@ -94,8 +94,15 @@ enum LoginItem {
         if isEnabled { try FileManager.default.removeItem(at: plist) }
     }
 
-    /// Приложение могли переместить: обновляем путь.
+    /// Приложение могли переместить: обновляем путь. Если прежняя копия на месте, автозапуск остаётся за ней.
     static func refresh() {
-        if isEnabled && isAvailable { try? enable() }
+        guard isEnabled, isAvailable else { return }
+        let content = (try? Data(contentsOf: plist)).flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) }
+        if needsRefresh(content as? [String: Any]) { try? enable() }
+    }
+
+    static func needsRefresh(_ content: [String: Any]?) -> Bool {
+        guard let executable = (content?["ProgramArguments"] as? [String])?.first else { return true }
+        return !FileManager.default.isExecutableFile(atPath: executable)
     }
 }

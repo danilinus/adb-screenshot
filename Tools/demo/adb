@@ -1,0 +1,19 @@
+#!/bin/sh
+# adb для демо: выдуманные устройства плюс всё, что видит настоящий adb.
+demo=$(cd "$(dirname "$0")/../.." && pwd)
+real=$(cat "$demo/real-adb")
+
+if [ "$1" = devices ]; then
+  if [ -n "$real" ]; then "$real" devices | grep -v '^$'; else echo "List of devices attached"; fi
+  printf 'demo-usb\tdevice\ndemo-wifi:5555\tdevice\nemulator-5998\tdevice\n'
+  exit 0
+fi
+
+case "$2" in
+  demo-usb) file=pixel; props='\n\n\n\nDEMO-PIXEL\n\nGoogle\nPixel 9 (демо)\n' ;;
+  demo-wifi:5555) file=galaxy; props='\n\n\n\nDEMO-GALAXY\n\nSamsung\nGalaxy S25 (демо)\n' ;;
+  emulator-5998) file=emulator; props='1\n1\nPixel_Tablet_API_36\n\nEMULATOR\n\nGoogle\nsdk\n' ;;
+  *) [ -n "$real" ] && exec "$real" "$@"; exit 1 ;;
+esac
+if [ "$3" = exec-out ]; then sleep 0.5; exec cat "$demo/$file.png"; fi
+printf "$props"

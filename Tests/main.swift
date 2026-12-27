@@ -57,5 +57,8 @@ store.set("unknown", forKey: "menuBarIcon")
 check(Settings(store: store).menuBarIcon == .framedLetters, "неизвестный значок заменяется обычным")
 store.removePersistentDomain(forName: suite)
 
+check(!LoginItem.needsRefresh(["ProgramArguments": ["/bin/sh"]]), "вторая копия не перехватывает автозапуск")
+check(LoginItem.needsRefresh(["ProgramArguments": ["/nope/app"]]) && LoginItem.needsRefresh(nil), "после перемещения путь обновляется")
+
 print(failures == 0 ? "Все проверки пройдены" : "Ошибок: \(failures)")
 exit(failures == 0 ? 0 : 1)
