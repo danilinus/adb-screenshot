@@ -9,7 +9,7 @@
 "Device is offline" = "デバイスがオフラインです";
 "Reconnect the phone" = "スマートフォンを接続し直してください";
 "No device connected" = "デバイスが接続されていません";
-"Connect a phone with USB debugging enabled" = "USBデバッグを有効にしたスマートフォンを接続してください";
+"Connect a phone with debugging enabled" = "デバッグを有効にしたスマートフォンを接続してください";
 "Emulators are turned off in Settings" = "エミュレータは設定でオフになっています";
 "Could not take a screenshot" = "スクリーンショットを撮れませんでした";
 "The screenshot is damaged" = "スクリーンショットが破損しています";

@@ -9,7 +9,7 @@
 "Device is offline" = "设备已离线";
 "Reconnect the phone" = "请重新连接手机";
 "No device connected" = "未连接设备";
-"Connect a phone with USB debugging enabled" = "请连接已开启 USB 调试的手机";
+"Connect a phone with debugging enabled" = "请连接已开启调试的手机";
 "Emulators are turned off in Settings" = "模拟器已在设置中关闭";
 "Could not take a screenshot" = "无法截屏";
 "The screenshot is damaged" = "截屏已损坏";

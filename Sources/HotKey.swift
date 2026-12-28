@@ -79,8 +79,9 @@ final class HotKeyCenter {
     var onPress: (() -> Void)?
     private var ref: EventHotKeyRef?
     private var handlerInstalled = false
-    private var returnRefs: [EventHotKeyRef] = []
+    private var temporaryRefs: [EventHotKeyRef] = []
     private var onReturn: (() -> Void)?
+    private var onEscape: (() -> Void)?
 
     @discardableResult
     func register(_ shortcut: Shortcut?) -> Bool {
@@ -96,23 +97,33 @@ final class HotKeyCenter {
         ref = nil
     }
 
-    /// Временно перехватывает Enter, пока на экране уведомление с кнопкой.
-    /// Остальные клавиши по-прежнему получает программа пользователя. nil отключает перехват.
-    func setReturnAction(_ action: (() -> Void)?) {
-        returnRefs.forEach { UnregisterEventHotKey($0) }
-        returnRefs = []
-        onReturn = action
-        guard action != nil else { return }
+    /// Временно перехватывает Enter и Esc, пока на экране уведомление с кнопкой.
+    /// Остальные клавиши по-прежнему получает программа пользователя.
+    func captureKeys(onReturn: @escaping () -> Void, onEscape: @escaping () -> Void) {
+        releaseKeys()
+        self.onReturn = onReturn
+        self.onEscape = onEscape
         installHandler()
-        for key in [kVK_Return, kVK_ANSI_KeypadEnter] {
+        for (key, number) in [(kVK_Return, 2), (kVK_ANSI_KeypadEnter, 2), (kVK_Escape, 3)] {
             var ref: EventHotKeyRef?
-            let id = EventHotKeyID(signature: OSType(0x41444253), id: 2)
-            if RegisterEventHotKey(UInt32(key), 0, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref { returnRefs.append(ref) }
+            let id = EventHotKeyID(signature: OSType(0x41444253), id: UInt32(number))
+            if RegisterEventHotKey(UInt32(key), 0, id, GetApplicationEventTarget(), 0, &ref) == noErr, let ref { temporaryRefs.append(ref) }
         }
     }
 
+    func releaseKeys() {
+        temporaryRefs.forEach { UnregisterEventHotKey($0) }
+        temporaryRefs = []
+        onReturn = nil
+        onEscape = nil
+    }
+
     private func pressed(_ id: UInt32) {
-        if id == 2 { onReturn?() } else { onPress?() }
+        switch id {
+        case 2: onReturn?()
+        case 3: onEscape?()
+        default: onPress?()
+        }
     }
 
     private func installHandler() {

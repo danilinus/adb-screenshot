@@ -9,7 +9,7 @@
 "Device is offline" = "Aygıt çevrimdışı";
 "Reconnect the phone" = "Telefonu yeniden bağlayın";
 "No device connected" = "Bağlı aygıt yok";
-"Connect a phone with USB debugging enabled" = "USB hata ayıklaması açık bir telefon bağlayın";
+"Connect a phone with debugging enabled" = "Hata ayıklaması açık bir telefon bağlayın";
 "Emulators are turned off in Settings" = "Emülatörler ayarlarda kapalı";
 "Could not take a screenshot" = "Ekran resmi alınamadı";
 "The screenshot is damaged" = "Ekran resmi hasarlı";

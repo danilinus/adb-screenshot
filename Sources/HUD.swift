@@ -51,8 +51,29 @@ private struct AddressForm: View {
     }
 }
 
+/// Круглый крестик, как у уведомлений macOS.
+private struct CloseButton: View {
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(hovered ? .primary : .secondary)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(Color.primary.opacity(hovered ? 0.2 : 0.1)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .accessibilityLabel(L("Close"))
+    }
+}
+
 struct HUDView: View {
     let state: HUDState
+    var close: () -> Void = {}
 
     var body: some View {
         content
@@ -98,7 +119,7 @@ struct HUDView: View {
                 .lineLimit(1)
             }
         case let .failed(title, detail, connect):
-            HStack(spacing: 10) {
+            HStack(alignment: connect == nil ? .center : .top, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 20)).foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 13, weight: .semibold))
@@ -113,6 +134,7 @@ struct HUDView: View {
                         .controlSize(.small).padding(.top, 5)
                     }
                 }
+                if connect != nil { CloseButton(action: close) }
             }
         case let .address(last, connect, cancel):
             AddressForm(text: last, connect: connect, cancel: cancel)
@@ -202,14 +224,27 @@ final class HUD {
         panel.canHide = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+
+        // Форму с адресом закрываем, если пользователь ушёл в другую программу и за 5 секунд не вернулся.
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
+            guard let self, self.panel.acceptsTyping else { return }
+            self.hideTimer?.invalidate()
+            self.hideTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in self?.hide() }
+        }
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: panel, queue: .main) { [weak self] _ in
+            guard let self, self.panel.acceptsTyping else { return }
+            self.hideTimer?.invalidate()
+            self.hideTimer = nil
+        }
     }
 
     func show(_ state: HUDState, for seconds: TimeInterval?, menu: NSMenu? = nil, dragFile: (() -> URL?)? = nil, onClick: (() -> Void)? = nil) {
         hideTimer?.invalidate()
         hideTimer = nil
         shown += 1
-        HotKeyCenter.shared.setReturnAction(nil)
-        let view = CardView(rootView: HUDView(state: state))
+        HotKeyCenter.shared.releaseKeys()
+        let view = CardView(rootView: HUDView(state: state, close: { [weak self] in self?.hide() }))
         view.contextMenu = menu
         view.dragFile = dragFile
         view.onClick = { [weak self] in onClick?(); self?.hide() }
@@ -224,8 +259,9 @@ final class HUD {
         let area = screen.visibleFrame
         let target = NSRect(x: area.maxX - size.width, y: area.minY, width: size.width, height: size.height)
 
+        panel.acceptsTyping = false // это закрытие — не потеря фокуса
         if panel.isKeyWindow { panel.orderOut(nil) } // вернуть клавиатуру программе пользователя
-        if case .address = state { panel.acceptsTyping = true } else { panel.acceptsTyping = false }
+        if case .address = state { panel.acceptsTyping = true }
         panel.contentView = view
         panel.setFrame(target.offsetBy(dx: 0, dy: -14), display: true)
         panel.alphaValue = 0
@@ -237,7 +273,9 @@ final class HUD {
             panel.animator().alphaValue = 1
             panel.animator().setFrame(target, display: true)
         }
-        if case let .failed(_, _, connect?) = state { HotKeyCenter.shared.setReturnAction(connect) }
+        if case let .failed(_, _, connect?) = state {
+            HotKeyCenter.shared.captureKeys(onReturn: connect, onEscape: { [weak self] in self?.hide() })
+        }
         if let seconds { scheduleHide(after: seconds) }
     }
 
@@ -254,9 +292,10 @@ final class HUD {
     }
 
     func hide() {
-        HotKeyCenter.shared.setReturnAction(nil)
+        HotKeyCenter.shared.releaseKeys()
         hideTimer?.invalidate()
         hideTimer = nil
+        panel.acceptsTyping = false
         let current = shown
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.25

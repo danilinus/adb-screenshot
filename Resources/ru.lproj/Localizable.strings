@@ -9,7 +9,7 @@
 "Device is offline" = "Устройство офлайн";
 "Reconnect the phone" = "Переподключите телефон";
 "No device connected" = "Устройство не подключено";
-"Connect a phone with USB debugging enabled" = "Подключите телефон с включённой отладкой по USB";
+"Connect a phone with debugging enabled" = "Подключите телефон с включённой отладкой";
 "Emulators are turned off in Settings" = "Эмуляторы отключены в настройках";
 "Could not take a screenshot" = "Снимок не получен";
 "The screenshot is damaged" = "Снимок повреждён";

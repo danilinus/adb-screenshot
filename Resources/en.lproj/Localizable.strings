@@ -9,7 +9,7 @@
 "Device is offline" = "Device is offline";
 "Reconnect the phone" = "Reconnect the phone";
 "No device connected" = "No device connected";
-"Connect a phone with USB debugging enabled" = "Connect a phone with USB debugging enabled";
+"Connect a phone with debugging enabled" = "Connect a phone with debugging enabled";
 "Emulators are turned off in Settings" = "Emulators are turned off in Settings";
 "Could not take a screenshot" = "Could not take a screenshot";
 "The screenshot is damaged" = "The screenshot is damaged";

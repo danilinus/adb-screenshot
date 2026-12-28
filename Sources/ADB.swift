@@ -78,7 +78,7 @@ struct ADB {
                 throw ShotError(title: L("Device is offline"), detail: L("Reconnect the phone"), offersConnect: true)
             }
             throw ShotError(title: L("No device connected"),
-                            detail: all.isEmpty ? L("Connect a phone with USB debugging enabled") : L("Emulators are turned off in Settings"),
+                            detail: all.isEmpty ? L("Connect a phone with debugging enabled") : L("Emulators are turned off in Settings"),
                             offersConnect: true)
         }
         return result

@@ -3,6 +3,7 @@
 ## 1.4.0
 
 - Если телефон не найден, Enter сразу открывает ввод IP. / When no phone is found, press Enter to type its IP address.
+- Уведомление закрывается клавишей Esc или крестиком. Форма с IP закрывается сама через 5 секунд после ухода в другую программу. / Close the notification with Esc or the close button. The IP form closes 5 seconds after you switch away.
 - В адресе пробел и запятая становятся точкой, две точки подряд не ставятся. После четвёртого числа ставится двоеточие для порта; если порт не введён, используется 5555. / In the address, space and comma become a dot, or a colon after the fourth number; double dots are skipped. An empty port means 5555.
 - Стрелка вправо в конце адреса дописывает адрес вашей сети по частям: 192. → 192.168. → 192.168.31. / Right arrow at the end fills in your network's address part by part.
 

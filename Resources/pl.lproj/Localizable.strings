@@ -9,7 +9,7 @@
 "Device is offline" = "Urządzenie jest offline";
 "Reconnect the phone" = "Podłącz telefon ponownie";
 "No device connected" = "Brak podłączonego urządzenia";
-"Connect a phone with USB debugging enabled" = "Podłącz telefon z włączonym debugowaniem USB";
+"Connect a phone with debugging enabled" = "Podłącz telefon z włączonym debugowaniem";
 "Emulators are turned off in Settings" = "Emulatory są wyłączone w ustawieniach";
 "Could not take a screenshot" = "Nie udało się zrobić zrzutu ekranu";
 "The screenshot is damaged" = "Zrzut ekranu jest uszkodzony";

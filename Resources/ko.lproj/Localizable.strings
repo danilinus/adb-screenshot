@@ -9,7 +9,7 @@
 "Device is offline" = "기기가 오프라인 상태임";
 "Reconnect the phone" = "휴대폰을 다시 연결하십시오";
 "No device connected" = "연결된 기기 없음";
-"Connect a phone with USB debugging enabled" = "USB 디버깅이 켜진 휴대폰을 연결하십시오";
+"Connect a phone with debugging enabled" = "디버깅이 켜진 휴대폰을 연결하십시오";
 "Emulators are turned off in Settings" = "설정에서 에뮬레이터가 꺼져 있음";
 "Could not take a screenshot" = "스크린샷을 찍을 수 없음";
 "The screenshot is damaged" = "스크린샷이 손상됨";
