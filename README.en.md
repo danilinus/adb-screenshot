@@ -8,8 +8,8 @@
 
 From Spotlight or with a keyboard shortcut. No Android Studio, no terminal.
 
-[![Release](https://img.shields.io/github/v/release/danilinus/adb-screenshot?color=0E8A5A)](https://github.com/danilinus/adb-screenshot/releases/latest)
-[![Build](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml/badge.svg)](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/danilinus/adb-screenshot-macos?color=0E8A5A)](https://github.com/danilinus/adb-screenshot-macos/releases/latest)
+[![Build](https://github.com/danilinus/adb-screenshot-macos/actions/workflows/build.yml/badge.svg)](https://github.com/danilinus/adb-screenshot-macos/actions/workflows/build.yml)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
 
@@ -48,7 +48,7 @@ Then open the app from Applications and follow steps 3 and 4 below. To update, r
 
 **Manually**
 
-1. Download `ADB-Screenshot.dmg` from the [latest release](https://github.com/danilinus/adb-screenshot/releases/latest). One file covers Intel and Apple Silicon.
+1. Download `ADB-Screenshot.dmg` from the [latest release](https://github.com/danilinus/adb-screenshot-macos/releases/latest). One file covers Intel and Apple Silicon.
 2. Open it, drag the app to Applications, then launch it from there.
 3. macOS will block the app because it is not notarized by Apple. Open System Settings → Privacy & Security and click Open Anyway. You only need to do this once.
 4. To keep the shortcut available, turn on Launch at login in the app's Settings.

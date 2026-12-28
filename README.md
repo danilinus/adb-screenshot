@@ -8,8 +8,8 @@
 
 Из Spotlight или по сочетанию клавиш, без Android Studio и терминала.
 
-[![Релиз](https://img.shields.io/github/v/release/danilinus/adb-screenshot?label=релиз&color=0E8A5A)](https://github.com/danilinus/adb-screenshot/releases/latest)
-[![Сборка](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml/badge.svg)](https://github.com/danilinus/adb-screenshot/actions/workflows/build.yml)
+[![Релиз](https://img.shields.io/github/v/release/danilinus/adb-screenshot-macos?label=релиз&color=0E8A5A)](https://github.com/danilinus/adb-screenshot-macos/releases/latest)
+[![Сборка](https://github.com/danilinus/adb-screenshot-macos/actions/workflows/build.yml/badge.svg)](https://github.com/danilinus/adb-screenshot-macos/actions/workflows/build.yml)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#установка)
 [![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-1565C0)](LICENSE)
 
@@ -48,7 +48,7 @@ brew install danilinus/tap/adb-screenshot
 
 **Вручную**
 
-1. Скачайте `ADB-Screenshot.dmg` со [страницы релиза](https://github.com/danilinus/adb-screenshot/releases/latest). Файл один для Intel и Apple Silicon.
+1. Скачайте `ADB-Screenshot.dmg` со [страницы релиза](https://github.com/danilinus/adb-screenshot-macos/releases/latest). Файл один для Intel и Apple Silicon.
 2. Откройте его и перетащите приложение в «Программы», затем запустите оттуда. В русской macOS оно называется «ADB Скриншот».
 3. macOS не даст запустить приложение: оно не заверено Apple. Откройте «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть». Это нужно один раз.
 4. Чтобы сочетание клавиш работало всегда, включите «Запускать при входе в систему» в настройках приложения.
