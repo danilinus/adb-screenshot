@@ -3,27 +3,36 @@ import SwiftUI
 
 /// Правила ввода IP-адреса, отдельно от поля, чтобы их можно было проверить.
 enum AddressInput {
-    /// Пробел и запятая становятся точкой, лишние точки пропускаются.
-    /// `before` и `after` — символы слева и справа от места вставки.
-    static func clean(_ input: String, before: Character?, after: Character?) -> String {
+    /// Пробел и запятая становятся точкой, а после четвёртого числа — двоеточием перед портом.
+    /// Лишние точки и двоеточия пропускаются. `before` и `after` — текст слева и справа от места вставки.
+    static func clean(_ input: String, before: String, after: String) -> String {
         // У вставленного из буфера пробелы и переводы строк по краям случайны.
         let text = input.count > 1 ? input.trimmingCharacters(in: .whitespacesAndNewlines) : input
+        if (before + text).hasPrefix("[") { return text } // IPv6: там свои правила
         var result = ""
         for character in text {
-            let c: Character = character == "," || character.isWhitespace ? "." : character
-            let previous = result.last ?? before
-            if c == ".", previous == nil || previous == "." { continue }
+            var c: Character = character == "," || character.isWhitespace ? "." : character
+            let left = before + result
+            if c == ".", isComplete(left) { c = ":" }
+            if c == "." || c == ":", left.isEmpty || left.last == "." || left.contains(":") { continue }
             result.append(c)
         }
-        if after == ".", result.last == "." { result.removeLast() }
+        if let last = result.last, last == "." || last == ":", after.first == last || last == ":" && after.contains(":") { result.removeLast() }
         return result
     }
 
-    /// Следующая часть адреса сети: для «192.» в сети «192.168.31.» это «168.».
+    /// Что дописывает стрелка вправо: следующую часть адреса сети («192.» → «168.»), а после четвёртого числа двоеточие.
     static func completion(of text: String, network: String?) -> String? {
+        if isComplete(text) { return ":" }
         guard let network, network.count > text.count, network.hasPrefix(text) else { return nil }
         let rest = network.dropFirst(text.count)
         return rest.firstIndex(of: ".").map { String(rest[...$0]) }
+    }
+
+    /// Введены все четыре числа, порта ещё нет.
+    private static func isComplete(_ text: String) -> Bool {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count == 4 && parts.allSatisfy { UInt8($0) != nil }
     }
 }
 
@@ -56,7 +65,7 @@ enum LocalNetwork {
     }
 }
 
-/// Поле адреса. Стрелка вправо в конце текста дописывает адрес сети по частям.
+/// Поле адреса. Стрелка вправо в конце текста дописывает адрес сети по частям, затем двоеточие.
 struct AddressField: NSViewRepresentable {
     @Binding var text: String
     let network: String?
@@ -74,10 +83,7 @@ struct AddressField: NSViewRepresentable {
         func textView(_ view: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
             guard let replacement = replacementString, !replacement.isEmpty, !view.hasMarkedText() else { return true }
             let text = view.string as NSString
-            func character(_ r: NSRange) -> Character? { text.substring(with: r).first }
-            let before = range.location > 0 ? character(text.rangeOfComposedCharacterSequence(at: range.location - 1)) : nil
-            let after = NSMaxRange(range) < text.length ? character(text.rangeOfComposedCharacterSequence(at: NSMaxRange(range))) : nil
-            let clean = AddressInput.clean(replacement, before: before, after: after)
+            let clean = AddressInput.clean(replacement, before: text.substring(to: range.location), after: text.substring(from: NSMaxRange(range)))
             if clean == replacement { return true }
             if !clean.isEmpty { view.insertText(clean, replacementRange: range) }
             return false

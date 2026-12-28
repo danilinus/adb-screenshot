@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func askAddress() {
         hud.show(.address(last: settings.lastAddress, connect: { [weak self] text in
             guard let self, let address = ADB.address(from: text) else { return }
-            self.settings.lastAddress = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.settings.lastAddress = text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ":")))
             self.capture(from: "address", connectingTo: address)
         }, cancel: { [weak self] in self?.hud.hide() }), for: nil)
     }
