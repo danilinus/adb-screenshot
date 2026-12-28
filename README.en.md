@@ -13,7 +13,7 @@ From Spotlight or with a keyboard shortcut. No Android Studio, no terminal.
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1565C0)](LICENSE)
 
-**English** · [Русский](README.md)
+**English** · [Русский](README.md) · [Windows version](https://github.com/danilinus/adb-screenshot-windows)
 
 <img src="docs/images/en/preview.png" width="220" alt="Screenshot preview labelled “Copied and saved”">
 &nbsp;&nbsp;

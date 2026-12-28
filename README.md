@@ -13,7 +13,7 @@
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#установка)
 [![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-1565C0)](LICENSE)
 
-[English](README.en.md) · **Русский**
+[English](README.en.md) · **Русский** · [Версия для Windows](https://github.com/danilinus/adb-screenshot-windows)
 
 <img src="docs/images/ru/preview.png" width="220" alt="Превью снимка с подписью «Скопировано и сохранено»">
 &nbsp;&nbsp;
