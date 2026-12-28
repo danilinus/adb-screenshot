@@ -225,12 +225,12 @@ final class HUD {
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
 
-        // Форму с адресом закрываем, если пользователь ушёл в другую программу и за 5 секунд не вернулся.
+        // Форму с адресом закрываем, если пользователь ушёл в другую программу и за 3 секунды не вернулся.
         let center = NotificationCenter.default
         center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
             guard let self, self.panel.acceptsTyping else { return }
             self.hideTimer?.invalidate()
-            self.hideTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in self?.hide() }
+            self.hideTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in self?.hide() }
         }
         center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: panel, queue: .main) { [weak self] _ in
             guard let self, self.panel.acceptsTyping else { return }
